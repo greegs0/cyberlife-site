@@ -1,0 +1,64 @@
+---
+/**
+ * Ce qui existe déjà. Le comparatif viendra du dossier de cadrage de l'équipe :
+ * en attendant, la section dit honnêtement qu'il est en cours de rédaction.
+ */
+import { alternatives } from '@/data/accueil';
+import { fr } from '@/lib/typo';
+---
+
+<section id={alternatives.id} class="alternatives" aria-labelledby="alternatives-titre">
+  <div class="wrap grid">
+    <h2 id="alternatives-titre" class="alternatives__title t-title">
+      {alternatives.title}
+    </h2>
+    <div class="alternatives__panel">
+      <p class="t-body">{fr(alternatives.text)}</p>
+      <p class="alternatives__pending t-label">{alternatives.pending}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .alternatives {
+    padding-block: clamp(4.5rem, 10vh, 7rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .alternatives .grid {
+    row-gap: 2rem;
+    align-items: start;
+  }
+
+  .alternatives__title {
+    grid-column: 1 / span 5;
+  }
+
+  .alternatives__panel {
+    grid-column: 7 / span 6;
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.75rem;
+    border: 1px dashed var(--line-2);
+  }
+
+  .alternatives__pending {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .alternatives__pending::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1px solid var(--muted);
+  }
+
+  @media (max-width: 62rem) {
+    .alternatives__title,
+    .alternatives__panel {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

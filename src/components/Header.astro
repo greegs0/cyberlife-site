@@ -1,0 +1,242 @@
+---
+/**
+ * En-tête fixe : logotype, sections, bouton « Nous écrire ».
+ *
+ * Transparent sur la photo d'accueil, il prend un fond dès que la page défile
+ * (petit script plus bas ; sans JavaScript, il reste lisible sur fond sombre).
+ * Sur petit écran, les sections passent dans un menu plein écran : un
+ * élément `popover` natif, qui s'ouvre et se ferme sans JavaScript.
+ */
+import Logo from '@/components/Logo.astro';
+import { nav, labels } from '@/data/accueil';
+import { mailto } from '@/data/site';
+import { withBase } from '@/lib/url';
+import { fr } from '@/lib/typo';
+
+interface Props {
+  /** Liens de section : sur l'accueil « #id », ailleurs « /#id » */
+  onHome?: boolean;
+}
+const { onHome = true } = Astro.props;
+const href = (anchor: string) => (onHome ? anchor : withBase(`/${anchor}`));
+const write = mailto();
+---
+
+<header class="top" data-top>
+  <div class="wrap top__bar">
+    <a class="top__logo" href={onHome ? '#top' : withBase('/')} aria-label={labels.home}>
+      <Logo variant="small" height="0.9375rem" label="" />
+    </a>
+
+    <nav class="top__nav" aria-label="Sections">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={href(item.href)}>{fr(item.label)}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    {write && (
+      <a class="btn btn--line top__cta" href={write}>
+        {labels.write}
+      </a>
+    )}
+
+    <button class="top__menu" type="button" popovertarget="menu" aria-label={labels.menu}>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div id="menu" class="menu" popover>
+    <div class="wrap menu__bar">
+      <Logo variant="small" height="0.9375rem" label="" />
+      <button class="menu__close" type="button" popovertarget="menu" popovertargetaction="hide">
+        {labels.close}
+      </button>
+    </div>
+    <nav class="wrap menu__nav" aria-label="Menu des sections">
+      <ul>
+        {nav.map((item) => (
+          <li>
+            <a href={href(item.href)} data-menu-link>
+              {fr(item.label)}
+            </a>
+          </li>
+        ))}
+      </ul>
+      {write && (
+        <a class="btn btn--solid menu__cta" href={write}>
+          {labels.write}
+        </a>
+      )}
+    </nav>
+  </div>
+</header>
+
+<script>
+  const top = document.querySelector<HTMLElement>('[data-top]');
+  const menu = document.getElementById('menu');
+  if (top) {
+    const update = () => top.classList.toggle('is-solid', window.scrollY > 24);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+  // Un lien du menu mène à une section : le menu se referme
+  document
+    .querySelectorAll('[data-menu-link]')
+    .forEach((link) => link.addEventListener('click', () => menu?.hidePopover?.()));
+</script>
+
+<style>
+  .top {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    transition:
+      background-color 300ms var(--ease),
+      border-color 300ms var(--ease),
+      backdrop-filter 300ms var(--ease);
+    border-bottom: 1px solid transparent;
+  }
+
+  /* Sans JavaScript, l'en-tête garde un fond : le texte défile dessous sans le gêner */
+  :global(html:not(.js)) .top,
+  .top:global(.is-solid) {
+    background: rgb(10 11 13 / 0.86);
+    border-bottom-color: var(--line);
+    backdrop-filter: blur(14px);
+  }
+
+  .top__bar {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+    height: var(--header-h);
+  }
+
+  .top__logo {
+    padding-block: 0.75rem;
+  }
+
+  .top__nav {
+    margin-left: auto;
+  }
+
+  .top__nav ul {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .top__nav a {
+    font-size: 0.9375rem;
+    color: var(--muted);
+    transition: color 200ms var(--ease);
+  }
+
+  .top__nav a:hover {
+    color: var(--ink);
+  }
+
+  .top__cta {
+    min-height: 2.5rem;
+    padding-inline: 1.1rem;
+  }
+
+  .top__menu {
+    display: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.6rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    place-content: center;
+    gap: 6px;
+  }
+
+  .top__menu span {
+    display: block;
+    width: 1.375rem;
+    height: 1.5px;
+    background: var(--ink);
+  }
+
+  /* --- Menu plein écran (petits écrans) --- */
+  .menu {
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--night);
+    color: var(--ink);
+  }
+
+  .menu__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h);
+  }
+
+  .menu__close {
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .menu__nav {
+    padding-top: 1.5rem;
+  }
+
+  .menu__nav li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .menu__nav a:not(.btn) {
+    display: block;
+    padding-block: 1rem;
+    font-variation-settings: 'wdth' var(--wdth-title);
+    font-weight: 600;
+    font-size: 1.75rem;
+    letter-spacing: -0.015em;
+  }
+
+  .menu__cta {
+    width: 100%;
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 62rem) {
+    .top__nav {
+      display: none;
+    }
+
+    .top__cta {
+      margin-left: auto;
+    }
+
+    .top__menu {
+      display: grid;
+    }
+  }
+
+  @media (max-width: 26rem) {
+    .top__cta {
+      display: none;
+    }
+
+    .top__menu {
+      margin-left: auto;
+    }
+  }
+</style>

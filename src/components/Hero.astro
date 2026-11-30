@@ -1,0 +1,232 @@
+---
+/** Deux cadrages d’une même scène : plein cadre desktop, variante dédiée sur mobile. */
+import Photo from '@/components/Photo.astro';
+import { hero, labels } from '@/data/accueil';
+import { photos } from '@/data/photos';
+import { mailto } from '@/data/site';
+import { fr } from '@/lib/typo';
+
+const write = mailto();
+---
+
+<section class="hero" aria-labelledby="hero-titre">
+  <div class="hero__photo">
+    <Photo
+      src={photos.trajet.src}
+      mobileSrc={photos.trajet.mobileSrc}
+      widths={[800, 1200, 1536]}
+      sizes="100vw"
+      alt=""
+      quality={76}
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+
+  <div class="wrap grid hero__grid">
+    <div class="hero__text">
+      <p class="hero__status t-label light-mark">{fr(hero.status)}</p>
+      <h1 id="hero-titre" class="t-display">
+        {hero.title.map((line) => (
+          <span class="hero__line">{fr(line)}</span>
+        ))}
+      </h1>
+      <p class="hero__lede t-lede">{fr(hero.lede)}</p>
+      <div class="hero__actions">
+        {write && (
+          <a class="btn btn--solid" href={write}>
+            {labels.write}
+          </a>
+        )}
+        <a class="btn btn--line" href="#probleme">
+          {hero.discover}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    /* La photo se fond dans le noir autour de la composition. */
+    background: var(--night);
+    display: grid;
+    align-items: end;
+    min-height: 100svh;
+    overflow: hidden;
+  }
+
+  .hero__photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .hero__photo :global(img) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 55%;
+  }
+
+  /* Le noir monte sur la droite, sous le texte, et en bas pour la transition */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgb(10 11 13 / 0) 30%, rgb(10 11 13 / 0.48) 60%, rgb(10 11 13 / 0.78) 100%),
+      linear-gradient(180deg, rgb(10 11 13 / 0.3) 0%, rgb(10 11 13 / 0) 20%, rgb(10 11 13 / 0) 62%, var(--night) 100%);
+  }
+
+  /* Très grands écrans : la colonne de texte commence plus tôt, le noir aussi */
+  @media (min-width: 100rem) {
+    .hero::before {
+      background:
+        linear-gradient(90deg, rgb(10 11 13 / 0) 24%, rgb(10 11 13 / 0.8) 50%, rgb(10 11 13 / 0.94) 100%),
+        linear-gradient(180deg, rgb(10 11 13 / 0.6) 0%, rgb(10 11 13 / 0) 20%, rgb(10 11 13 / 0) 62%, var(--night) 100%);
+    }
+  }
+
+  .hero__grid {
+    padding-top: calc(var(--header-h) + 2rem);
+    padding-bottom: clamp(3rem, 9vh, 6.5rem);
+  }
+
+  .hero__text {
+    grid-column: 8 / span 5;
+  }
+
+  .hero__status {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .hero__line {
+    display: block;
+  }
+
+  .hero__line + .hero__line {
+    margin-top: 0.12em;
+  }
+
+  .hero__lede {
+    margin-top: 1.75rem;
+    max-width: 34rem;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2.25rem;
+  }
+
+  /* Entrée unique au chargement */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__photo :global(img) {
+      animation: hero-photo 1800ms var(--ease-out) both;
+    }
+
+    .hero__text > * {
+      animation: hero-rise 900ms var(--ease-out) both;
+    }
+
+    .hero__text > :nth-child(2) {
+      animation-delay: 80ms;
+    }
+
+    .hero__text > :nth-child(3) {
+      animation-delay: 160ms;
+    }
+
+    .hero__text > :nth-child(4) {
+      animation-delay: 240ms;
+    }
+  }
+
+  @keyframes hero-photo {
+    from {
+      transform: scale(1.04);
+      opacity: 0.4;
+    }
+  }
+
+  @keyframes hero-rise {
+    from {
+      transform: translateY(0.9rem);
+      opacity: 0;
+    }
+  }
+
+  /* Écrans étroits : la photo occupe la place libre au-dessus du texte, qui ne la
+     recouvre jamais ; le texte mord seulement sur son bas, déjà fondu au noir. */
+  @media (max-width: 62rem) {
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .hero::before {
+      display: none;
+    }
+
+    .hero__photo {
+      position: relative;
+      inset: auto;
+      flex: 1 0 auto;
+      height: clamp(22rem, 50svh, 34rem);
+      min-height: 22rem;
+      overflow: hidden;
+    }
+
+    .hero__photo::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgb(10 11 13 / 0.55) 0%,
+        rgb(10 11 13 / 0) 24%,
+        rgb(10 11 13 / 0) 58%,
+        var(--night) 100%
+      );
+    }
+
+    .hero__photo :global(img) {
+      left: 0;
+      width: 100%;
+      object-position: 50% 62%;
+    }
+
+    .hero__grid {
+      margin-top: -3rem;
+      padding-top: 0;
+      padding-bottom: 2.75rem;
+    }
+
+    .hero__text {
+      grid-column: 1 / -1;
+    }
+
+    .hero__actions .btn {
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (max-width: 62rem) and (min-width: 40rem) {
+    .hero__text {
+      grid-column: 1 / span 10;
+    }
+  }
+</style>

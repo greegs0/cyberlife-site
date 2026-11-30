@@ -1,0 +1,30 @@
+CYBERLIFE — PROVENANCE DES VISUELS
+Série « Après le travail », production du 30 novembre 2026.
+
+Huit illustrations conceptuelles générées avec l’outil intégré image_gen
+d’OpenAI : retour chez soi (desktop et mobile), façade, bureau de départ,
+bureau en progression, bureau professionnel, atelier collectif, rue à l’aube.
+Le modèle précis n’est pas identifié dans la réponse de cet outil.
+Ces scènes de fiction ne sont pas des photographies documentaires ni des
+captures de gameplay. Elles ne représentent aucun membre réel de l’équipe.
+
+Le mobile reprend la scène de l’accueil par édition avec référence.
+Les trois bureaux sont issus d’une image maîtresse et d’éditions successives.
+Les deux dernières étapes ont été retravaillées pour montrer une progression
+plus forte du mobilier et du lieu, jusqu’à un studio d’agence professionnel.
+Les écrans sont neutres ; les trois exemples de boutique sont du HTML/CSS,
+avec des données fictives. Les textes et le logotype sont ajoutés en code.
+
+Conditions du service :
+https://openai.com/policies/eu-terms-of-use/
+Les conditions OpenAI attribuent à l’utilisateur les droits éventuels sur les
+sorties, dans les limites de la loi ; d’autres utilisateurs peuvent recevoir
+des sorties similaires. Ceci n’est pas une licence Creative Commons et ne
+constitue pas une promesse d’exclusivité ou de protection par droit d’auteur.
+
+Les anciennes photos Burst ne sont plus utilisées sur le site.
+Leurs fichiers et leur provenance sont conservés dans l’archive locale.
+La police Archivo conserve sa licence distincte OFL-Archivo.txt.
+
+Inventaire, prompts et références : docs/visuels-production.json dans le projet.
+Préparation et remplacement : docs/visuels.md dans le projet.

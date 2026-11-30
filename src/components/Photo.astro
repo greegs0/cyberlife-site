@@ -1,0 +1,96 @@
+---
+/** Images responsives au build ; fichiers directs en dev pour garder l’affichage rapide. */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  mobileSrc?: ImageMetadata;
+  widths: number[];
+  sizes: string;
+  alt: string;
+  quality?: number;
+  loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const { src, mobileSrc, widths, sizes, alt, quality = 72, loading = 'lazy', fetchpriority = 'auto' } = Astro.props;
+const formats = ['avif', 'webp', 'jpg'] as const;
+const variants = async (source: ImageMetadata, requested: number[]) => {
+  // Ne jamais agrandir artificiellement les sources ni dupliquer une largeur.
+  const bounded = [...new Set(requested.map((width) => Math.min(width, source.width)))].sort((a, b) => a - b);
+  return Promise.all(
+    formats.map(async (format) => {
+      const images = await Promise.all(
+        bounded.map((width) =>
+          getImage({ src: source, width, format, quality: format === 'avif' ? Math.min(quality, 58) : quality }),
+        ),
+      );
+      return {
+        format: format === 'jpg' ? 'jpeg' : format,
+        srcset: images.map((image) => `${image.src} ${image.attributes.width}w`).join(', '),
+        fallback: images[images.length - 1].src,
+      };
+    }),
+  );
+};
+const [desktop, mobile] = import.meta.env.DEV
+  ? [[], []]
+  : await Promise.all([
+      variants(src, widths),
+      mobileSrc ? variants(mobileSrc, [480, 800, mobileSrc.width]) : Promise.resolve([]),
+    ]);
+---
+
+<picture>
+  {import.meta.env.DEV ? (
+    <>
+      {mobileSrc && (
+        <source
+          media="(max-width: 62rem)"
+          srcset={encodeURI(mobileSrc.src)}
+          width={mobileSrc.width}
+          height={mobileSrc.height}
+        />
+      )}
+      <img
+        src={src.src}
+        width={src.width}
+        height={src.height}
+        alt={alt}
+        loading={loading}
+        fetchpriority={fetchpriority}
+        decoding="async"
+      />
+    </>
+  ) : (
+    <>
+      {mobile.map((image) => (
+        <source
+          media="(max-width: 62rem)"
+          type={`image/${image.format}`}
+          srcset={image.srcset}
+          sizes="100vw"
+          width={mobileSrc!.width}
+          height={mobileSrc!.height}
+        />
+      ))}
+      {desktop
+        .filter((image) => image.format !== 'jpeg')
+        .map((image) => (
+          <source type={`image/${image.format}`} srcset={image.srcset} sizes={sizes} />
+        ))}
+      <img
+        src={desktop[2].fallback}
+        srcset={desktop[2].srcset}
+        sizes={sizes}
+        width={src.width}
+        height={src.height}
+        alt={alt}
+        loading={loading}
+        fetchpriority={fetchpriority}
+        decoding="async"
+      />
+    </>
+  )}
+</picture>

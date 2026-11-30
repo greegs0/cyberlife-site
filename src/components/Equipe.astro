@@ -1,0 +1,190 @@
+---
+/**
+ * L'équipe fondatrice. Portraits et rôles s'affichent dès qu'ils sont
+ * renseignés dans src/data/team.ts ; d'ici là, un emplacement sobre porte
+ * les initiales.
+ */
+import { Image } from 'astro:assets';
+import { equipe } from '@/data/accueil';
+import { founders, initials } from '@/data/team';
+import { fr } from '@/lib/typo';
+
+// Sans aucun portrait, les fiches restent compactes : pas de grands cadres vides.
+const hasPhotos = founders.some((member) => member.photo);
+---
+
+<section id={equipe.id} class="equipe section" aria-labelledby="equipe-titre">
+  <div class="wrap grid equipe__head">
+    <h2 id="equipe-titre" class="t-title">
+      {equipe.title}
+    </h2>
+    <p class="t-body">{fr(equipe.text)}</p>
+  </div>
+
+  <ul class:list={['wrap members', { 'members--compact': !hasPhotos }]}>
+    {founders.map((member) => (
+      <li class="member">
+        {member.photo && import.meta.env.DEV ? (
+          <img
+            class="member__photo"
+            src={member.photo.src}
+            width={member.photo.width}
+            height={member.photo.height}
+            alt={`Portrait de ${member.name}`}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : member.photo ? (
+          <Image
+            class="member__photo"
+            src={member.photo}
+            alt={`Portrait de ${member.name}`}
+            widths={[400, 800]}
+            sizes="(max-width: 40rem) 100vw, 30vw"
+            loading="lazy"
+          />
+        ) : (
+          <div class="member__photo member__photo--pending" role="img" aria-label={equipe.photoPending}>
+            <span aria-hidden="true">{initials(member.name)}</span>
+          </div>
+        )}
+        <div class="member__text">
+          <p class="member__name">{member.name}</p>
+          <p class:list={['member__role t-small', { 'is-pending': !member.role }]}>
+            {member.role ? fr(member.role) : equipe.rolePending}
+          </p>
+        </div>
+        {member.links && member.links.length > 0 && (
+          <p class="member__links t-small">
+            {member.links.map((link) => (
+              <a class="link" href={link.href} rel="noopener">
+                {link.label}
+              </a>
+            ))}
+          </p>
+        )}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .equipe {
+    background: var(--night-2);
+  }
+
+  .equipe__head {
+    row-gap: 1.5rem;
+    align-items: end;
+  }
+
+  .equipe__head h2 {
+    grid-column: 1 / span 5;
+  }
+
+  .equipe__head p {
+    grid-column: 7 / span 6;
+    max-width: 38rem;
+  }
+
+  .members {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--col-gap);
+    margin-top: clamp(3rem, 7vh, 4.5rem);
+  }
+
+  .member {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+  }
+
+  .member__photo {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    margin-bottom: 1rem;
+  }
+
+  .member__photo--pending {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(180deg, rgb(236 235 231 / 0.035), rgb(236 235 231 / 0)), var(--night-3);
+    border: 1px solid var(--line);
+  }
+
+  .member__photo--pending span {
+    font-variation-settings: 'wdth' 125;
+    font-weight: 400;
+    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    letter-spacing: 0.06em;
+    color: var(--grey);
+  }
+
+  .member__name {
+    font-variation-settings: 'wdth' var(--wdth-title);
+    font-weight: 600;
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+
+  .member__text {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  /* Fiches compactes, tant qu'aucun portrait n'est fourni */
+  .members--compact .member {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 1.25rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .members--compact .member__photo {
+    width: 5rem;
+    aspect-ratio: 1;
+    margin-bottom: 0;
+  }
+
+  .members--compact .member__photo--pending span {
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+  }
+
+  .member__role.is-pending {
+    color: var(--muted);
+  }
+
+  .member__links {
+    display: flex;
+    gap: 1rem;
+  }
+
+  @media (max-width: 62rem) {
+    .equipe__head h2,
+    .equipe__head p {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 62rem) {
+    .members--compact {
+      grid-template-columns: 1fr;
+      row-gap: 0;
+    }
+
+    .members--compact .member {
+      padding-block: 1.25rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .members:not(.members--compact) {
+      grid-template-columns: 1fr 1fr;
+      row-gap: 2.5rem;
+    }
+  }
+</style>

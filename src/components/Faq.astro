@@ -1,0 +1,152 @@
+---
+/**
+ * Questions fréquentes : des <details> natifs, utilisables au clavier et sans
+ * JavaScript. L'ouverture s'anime là où le navigateur le permet.
+ */
+import { faq } from '@/data/accueil';
+import { fr } from '@/lib/typo';
+import { withBase } from '@/lib/url';
+---
+
+<section id={faq.id} class="faq section" aria-labelledby="faq-titre">
+  <div class="wrap grid">
+    <h2 id="faq-titre" class="faq__title t-title">
+      {faq.title}
+    </h2>
+    <div class="faq__list">
+      {faq.items.map((item) => (
+        <details class="qa">
+          <summary>
+            <span>{fr(item.q)}</span>
+            <span class="qa__sign" aria-hidden="true" />
+          </summary>
+          <p class="qa__answer t-body">
+            {fr(item.a)}
+            {item.q.startsWith('Les images') && (
+              <>
+                {' '}
+                <a class="link" href={withBase('/credits/')}>
+                  Voir les crédits
+                </a>
+              </>
+            )}
+          </p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    background: var(--night-2);
+  }
+
+  .faq .grid {
+    row-gap: 2.5rem;
+    align-items: start;
+  }
+
+  .faq__title {
+    grid-column: 1 / span 4;
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+
+  .faq__list {
+    grid-column: 6 / span 7;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .qa {
+    border-top: 1px solid var(--line);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.35rem;
+    cursor: pointer;
+    list-style: none;
+    font-variation-settings: 'wdth' 104;
+    font-weight: 600;
+    font-size: 1.125rem;
+    line-height: 1.35;
+    transition: color 200ms var(--ease);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    color: #fff;
+  }
+
+  /* Un plus qui devient un moins */
+  .qa__sign {
+    position: relative;
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .qa__sign::before,
+  .qa__sign::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .qa__sign::after {
+    transform: rotate(90deg);
+  }
+
+  .qa[open] .qa__sign::after {
+    transform: rotate(0deg);
+  }
+
+  .qa__answer {
+    max-width: 44rem;
+    padding-bottom: 1.5rem;
+  }
+
+  /* Ouverture animée (navigateurs récents) */
+  @media (prefers-reduced-motion: no-preference) {
+    .qa::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size 320ms var(--ease-out),
+        content-visibility 320ms allow-discrete;
+    }
+
+    .qa[open]::details-content {
+      block-size: auto;
+    }
+
+    @supports (interpolate-size: allow-keywords) {
+      .faq {
+        interpolate-size: allow-keywords;
+      }
+    }
+  }
+
+  @media (max-width: 62rem) {
+    .faq__title,
+    .faq__list {
+      grid-column: 1 / -1;
+    }
+
+    .faq__title {
+      position: static;
+    }
+  }
+</style>

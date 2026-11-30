@@ -1,0 +1,58 @@
+---
+/**
+ * Le logotype CyberLife, en SVG inline (aucune police à charger).
+ *
+ * `variant` :
+ *  · "standard" : à partir de 24 px de haut ;
+ *  · "small"    : sous 24 px (barre de navigation) — trait fin plus nourri,
+ *                 gris plus clair, approche plus ouverte.
+ * La hauteur se règle avec `height` (unité CSS) ; la largeur suit.
+ * Couleurs : --logo-cyber et --logo-life, modifiables par le parent.
+ */
+import { standard, small, type LogoShape } from '@/data/logo';
+
+interface Props {
+  variant?: 'standard' | 'small';
+  height?: string;
+  class?: string;
+  /** Texte accessible ; vide si un lien parent porte déjà le nom */
+  label?: string;
+}
+
+const { variant = 'standard', height = '1rem', class: className, label = 'CyberLife' } = Astro.props;
+const shape: LogoShape = variant === 'small' ? small : standard;
+const ratio = shape.width / shape.height;
+---
+
+<svg
+  class:list={['logo', `logo--${variant}`, className]}
+  viewBox={`0 0 ${shape.width} ${shape.height}`}
+  style={`height:${height};width:calc(${height} * ${ratio.toFixed(4)})`}
+  role={label ? 'img' : undefined}
+  aria-label={label || undefined}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+>
+  <path class="logo__cyber" d={shape.paths[0]}></path>
+  <path class="logo__life" d={shape.paths[1]}></path>
+</svg>
+
+<style>
+  .logo {
+    display: block;
+    flex: none;
+    overflow: visible;
+  }
+
+  .logo__cyber {
+    fill: var(--logo-cyber, #8f8e8a);
+  }
+
+  .logo--small .logo__cyber {
+    fill: var(--logo-cyber-small, #a8a7a1);
+  }
+
+  .logo__life {
+    fill: var(--logo-life, #ecebe7);
+  }
+</style>

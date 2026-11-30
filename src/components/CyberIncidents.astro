@@ -1,0 +1,209 @@
+---
+import { fr } from '@/lib/typo';
+const incidents = [
+  {
+    id: 'confidentialite',
+    number: '01',
+    title: 'Des données exposées',
+    principle: 'Confidentialité',
+    text: 'Des commandes privées deviennent visibles sans connexion. Des informations qui auraient dû rester entre les bonnes mains.',
+  },
+  {
+    id: 'integrite',
+    number: '02',
+    title: 'Un prix modifié',
+    principle: 'Intégrité',
+    text: 'La boutique fonctionne, mais son prix a été changé à son insu. Pouvoir consulter une information ne suffit pas : il faut pouvoir lui faire confiance.',
+  },
+  {
+    id: 'disponibilite',
+    number: '03',
+    title: 'Une boutique inaccessible',
+    principle: 'Disponibilité',
+    text: 'Les clients ne peuvent plus ouvrir le site. Même des données intactes ne servent plus à grand-chose si personne ne peut y accéder.',
+  },
+];
+---
+
+<section class="wrap incidents" aria-labelledby="incidents-titre">
+  <div class="incidents__head">
+    <h3 id="incidents-titre" class="t-heading">
+      Une boutique. Trois façons de perdre confiance.
+    </h3>
+  </div>
+  <div class="incidents__list">
+    {incidents.map((incident) => (
+      <figure class="incident" aria-labelledby={`incident-${incident.id}`}>
+        <div class="incident__screen" aria-hidden="true">
+          <div class="incident__bar">
+            <span class="incident__dot" />
+            <span>boutique.test</span>
+          </div>
+          <div class="incident__content">
+            {incident.id === 'confidentialite' ? (
+              <>
+                <p class="incident__eyebrow">Visiteur non connecté</p>
+                <p class="incident__screen-title">Commandes privées</p>
+                <div class="incident__data">
+                  <span>Client</span>
+                  <span>Commande</span>
+                  <span>FICTIF-001</span>
+                  <span>89,00 €</span>
+                  <span>FICTIF-002</span>
+                  <span>24,00 €</span>
+                </div>
+                <p class="incident__signal">Accès ouvert à tous</p>
+              </>
+            ) : incident.id === 'integrite' ? (
+              <>
+                <p class="incident__eyebrow">Catalogue de la boutique</p>
+                <p class="incident__screen-title">Lampe de bureau</p>
+                <div class="incident__price">
+                  <del>49,00 €</del>
+                  <span>0,49 €</span>
+                </div>
+                <p class="incident__signal">Prix modifié sans autorisation</p>
+              </>
+            ) : (
+              <>
+                <p class="incident__eyebrow">Service indisponible</p>
+                <p class="incident__error">
+                  503<span>La boutique ne répond plus.</span>
+                </p>
+                <p class="incident__signal">Impossible d’accéder au site</p>
+              </>
+            )}
+          </div>
+        </div>
+        <figcaption>
+          <p class="incident__principle">
+            <span>{incident.number}</span>
+            {incident.principle}
+          </p>
+          <h4 id={`incident-${incident.id}`}>{incident.title}</h4>
+          <p class="t-small">{fr(incident.text)}</p>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style>
+  .incidents {
+    margin-top: clamp(3.5rem, 8vh, 5.5rem);
+  }
+  .incidents__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--col-gap);
+    margin-top: 2rem;
+  }
+  .incident__screen {
+    border: 1px solid var(--line);
+    background: var(--night-2);
+  }
+  .incident__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 1.1rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+  }
+  .incident__dot {
+    width: 0.35rem;
+    height: 0.35rem;
+    border: 1px solid var(--grey);
+    border-radius: 50%;
+  }
+  .incident__content {
+    display: flex;
+    flex-direction: column;
+    min-height: 14.5rem;
+    padding: 1.25rem;
+  }
+  .incident__eyebrow {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .incident__screen-title {
+    margin-top: 0.55rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .incident__data {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem 1rem;
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .incident__data :nth-child(-n + 2) {
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .incident__signal {
+    margin-top: auto;
+    padding-top: 1rem;
+    color: var(--light);
+    font-size: 0.75rem;
+  }
+  .incident__price {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-top: 1.2rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .incident__price del {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .incident__price span {
+    font-size: 1.75rem;
+    font-weight: 600;
+  }
+  .incident__error {
+    margin-top: 0.75rem;
+    font-size: 2.5rem;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  .incident__error span {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    margin-top: 0.6rem;
+  }
+  figcaption {
+    padding-top: 1.35rem;
+  }
+  .incident__principle {
+    display: flex;
+    gap: 0.7rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+  .incident__principle span {
+    color: var(--grey);
+    font-variant-numeric: tabular-nums;
+  }
+  h4 {
+    margin: 0.6rem 0;
+    font-size: 1.125rem;
+    line-height: 1.35;
+    font-weight: 600;
+  }
+  figcaption > .t-small {
+    color: var(--muted);
+  }
+  @media (max-width: 62rem) {
+    .incidents__list {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+</style>

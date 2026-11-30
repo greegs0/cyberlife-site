@@ -1,0 +1,271 @@
+---
+/**
+ * Crédits : provenance et licence des photographies, de la police et des
+ * outils. La liste des photos vient de src/data/photos.ts.
+ */
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import { credits } from '@/data/pages';
+import { labels } from '@/data/accueil';
+import { photoList } from '@/data/photos';
+import { fr } from '@/lib/typo';
+import { withBase } from '@/lib/url';
+---
+
+<Base title={credits.metaTitle} description={credits.metaDescription}>
+  <a class="skip-link" href="#contenu">
+    {labels.skip}
+  </a>
+  <Header onHome={false} />
+  <main id="contenu" class="credits wrap">
+    <header class="credits__head">
+      <h1 class="t-title">{credits.title}</h1>
+      <p class="t-lede">{fr(credits.intro)}</p>
+    </header>
+
+    <section class="block" aria-labelledby="photos-titre">
+      <div class="block__head">
+        <h2 id="photos-titre" class="t-heading">
+          {credits.photos.title}
+        </h2>
+        <p class="t-small">{fr(credits.photos.note)}</p>
+      </div>
+      <ul class="photos">
+        {photoList.map((photo) => (
+          <li class="photo">
+            {import.meta.env.DEV ? (
+              <img
+                class="photo__thumb"
+                src={photo.src.src}
+                alt=""
+                width="360"
+                height="240"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <Image
+                class="photo__thumb"
+                src={photo.src}
+                alt=""
+                width={360}
+                height={240}
+                fit="cover"
+                format="webp"
+                quality={70}
+                loading="lazy"
+              />
+            )}
+            <div class="photo__text">
+              <p class="t-small">
+                {credits.photos.usage} : {fr(photo.usage)}
+              </p>
+              <p class="photo__author">{photo.title}</p>
+              {photo.provenance.kind === 'generated' ? (
+                <p class="t-small">{photo.provenance.tool}</p>
+              ) : (
+                <>
+                  <p class="t-small">
+                    {credits.photos.by} {photo.provenance.author}
+                  </p>
+                  <p class="t-small photo__links">
+                    <a class="link" href={photo.provenance.source} rel="noopener">
+                      {credits.photos.original}
+                    </a>
+                    <a class="link" href={photo.provenance.licence.href} rel="noopener">
+                      {photo.provenance.licence.label}
+                    </a>
+                  </p>
+                </>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="generation-titre">
+      <div class="block__head">
+        <h2 id="generation-titre" class="t-heading">
+          Création des scènes
+        </h2>
+      </div>
+      <div class="lines">
+        <p class="t-small">{fr(credits.generation.text)}</p>
+        <p class="t-small">{fr(credits.generation.model)}</p>
+        <p class="t-small">{fr(credits.generation.interfaces)}</p>
+        <p class="t-small photo__links">
+          <a class="link" href="https://openai.com/policies/eu-terms-of-use/" rel="noopener">
+            Conditions d’utilisation OpenAI
+          </a>
+          <a class="link" href={withBase('/licences/visuels-cyberlife.txt')}>
+            Note de provenance
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="police-titre">
+      <div class="block__head">
+        <h2 id="police-titre" class="t-heading">
+          {credits.font.title}
+        </h2>
+      </div>
+      <div class="font">
+        <p class="font__name">{credits.font.name}</p>
+        <p class="t-small">{fr(credits.font.text)}</p>
+        <p class="t-small">
+          {credits.font.author} ·{' '}
+          <a class="link" href={withBase(credits.font.licenceFile)}>
+            {credits.font.licence}
+          </a>{' '}
+          ·{' '}
+          <a class="link" href={credits.font.href} rel="noopener">
+            Source
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="outils-titre">
+      <div class="block__head">
+        <h2 id="outils-titre" class="t-heading">
+          {credits.tools.title}
+        </h2>
+      </div>
+      <ul class="tools">
+        {credits.tools.items.map((tool) => (
+          <li>
+            <a class="link" href={tool.href} rel="noopener">
+              {tool.name}
+            </a>
+            <span class="t-small">, {tool.licence}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="site-titre">
+      <div class="block__head">
+        <h2 id="site-titre" class="t-heading">
+          {credits.site.title}
+        </h2>
+      </div>
+      <div class="lines">
+        {credits.site.lines.map((line) => (
+          <p class="t-body">{fr(line)}</p>
+        ))}
+      </div>
+    </section>
+
+    <p class="back">
+      <a class="btn btn--line" href={withBase('/')}>
+        {credits.back}
+      </a>
+    </p>
+  </main>
+  <Footer onHome={false} />
+</Base>
+
+<style>
+  .credits {
+    padding-top: calc(var(--header-h) + clamp(3rem, 8vh, 5rem));
+    padding-bottom: var(--section-space);
+  }
+
+  .credits__head {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 44rem;
+    margin-bottom: clamp(3rem, 7vh, 4.5rem);
+  }
+
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 1.5rem var(--col-gap);
+    padding-block: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .block__head {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+    max-width: 22rem;
+  }
+
+  .photos {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .photo {
+    display: grid;
+    grid-template-columns: 11rem 1fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .photo__thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .photo__text {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .photo__author {
+    font-weight: 600;
+  }
+
+  .photo__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .font {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .font__name {
+    font-variation-settings: 'wdth' 125;
+    font-weight: 600;
+    font-size: 1.75rem;
+  }
+
+  .tools {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .lines {
+    display: grid;
+    gap: 0.85rem;
+    max-width: 44rem;
+  }
+
+  .back {
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 48rem) {
+    .block {
+      grid-template-columns: 1fr;
+    }
+
+    .photo {
+      grid-template-columns: 7.5rem 1fr;
+    }
+  }
+</style>

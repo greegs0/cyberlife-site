@@ -1,0 +1,125 @@
+---
+/**
+ * Le contact, en fin de page : une rue qui s’ouvre sur le petit matin, et
+ * l'adresse en clair (copiable) à côté du bouton.
+ */
+import Photo from '@/components/Photo.astro';
+import { contact, labels } from '@/data/accueil';
+import { photos } from '@/data/photos';
+import { mailto, site } from '@/data/site';
+import { fr } from '@/lib/typo';
+
+const write = mailto(contact.subject);
+---
+
+{write && (
+  <section id={contact.id} class="contact" aria-labelledby="contact-titre">
+    <div class="contact__photo" aria-hidden="true">
+      <Photo
+        src={photos.route.src}
+        widths={[800, 1400, 2000, 2400]}
+        sizes="max(100vw, min(150svh, 78rem))"
+        alt=""
+        quality={68}
+      />
+    </div>
+    <div class="wrap grid contact__grid">
+      <div class="contact__text">
+        <h2 id="contact-titre" class="contact__title">
+          {contact.title}
+        </h2>
+        <p class="t-lede">{fr(contact.text)}</p>
+        <div class="contact__actions">
+          <a class="btn btn--solid" href={write}>
+            {labels.write}
+          </a>
+          <a class="contact__mail link" href={`mailto:${site.contact.email}`}>
+            {site.contact.email}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .contact {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: min(100svh, 52rem);
+    overflow: hidden;
+  }
+
+  .contact__photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .contact__photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 50%;
+  }
+
+  .contact::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgb(10 11 13 / 0.92) 0%, rgb(10 11 13 / 0.7) 45%, rgb(10 11 13 / 0.2) 80%),
+      linear-gradient(180deg, var(--night-2) 0%, rgb(10 11 13 / 0) 22%, rgb(10 11 13 / 0) 75%, var(--night) 100%);
+  }
+
+  .contact__grid {
+    padding-block: var(--section-space);
+  }
+
+  .contact__text {
+    grid-column: 1 / span 6;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .contact__title {
+    font-variation-settings: 'wdth' var(--wdth-display);
+    font-weight: 640;
+    font-size: clamp(3rem, 6.5vw, 6rem);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .contact__mail {
+    font-size: 1rem;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 62rem) {
+    .contact__photo :global(img) {
+      object-position: 85% 50%;
+    }
+
+    .contact__text {
+      grid-column: 1 / -1;
+    }
+
+    .contact::before {
+      background:
+        linear-gradient(90deg, rgb(10 11 13 / 0.9) 0%, rgb(10 11 13 / 0.55) 100%),
+        linear-gradient(180deg, var(--night-2) 0%, rgb(10 11 13 / 0) 22%, rgb(10 11 13 / 0) 75%, var(--night) 100%);
+    }
+  }
+</style>

@@ -1,0 +1,11 @@
+/* ==========================================================================
+   CyberLife — feuille de style d'entrée
+   Ordre : Tailwind (remise à zéro) → jetons → base → typographie.
+   Les styles propres à un composant vivent dans son fichier .astro.
+   ========================================================================== */
+
+@import 'tailwindcss';
+
+@import './tokens.css';
+@import './base.css';
+@import './typography.css';

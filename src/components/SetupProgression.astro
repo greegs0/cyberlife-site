@@ -1,0 +1,87 @@
+---
+import Photo from '@/components/Photo.astro';
+import { setupStages } from '@/data/photos';
+import { fr } from '@/lib/typo';
+---
+
+<section class="wrap progression" aria-labelledby="progression-titre">
+  <div class="progression__head">
+    <h3 id="progression-titre" class="t-heading">
+      Du premier ordinateur à sa propre agence.
+    </h3>
+  </div>
+  <ol class="progression__stages">
+    {setupStages.map((stage) => (
+      <li>
+        <figure>
+          <div class="progression__image">
+            <Photo
+              src={stage.photo.src}
+              widths={[480, 800, 1200]}
+              sizes="(max-width: 62rem) 100vw, 30vw"
+              alt={stage.photo.alt}
+              quality={75}
+            />
+          </div>
+          <figcaption>
+            <span class="progression__number" aria-hidden="true">
+              {stage.number}
+            </span>
+            <div>
+              <h4>{stage.title}</h4>
+              <p class="t-small">{fr(stage.text)}</p>
+            </div>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .progression {
+    margin-top: clamp(3rem, 7vh, 5rem);
+  }
+  .progression__stages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--col-gap);
+    margin-top: 2rem;
+  }
+  .progression__image {
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: var(--night);
+  }
+  .progression__image :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  figcaption {
+    display: flex;
+    gap: 0.9rem;
+    padding-top: 1.1rem;
+  }
+  .progression__number {
+    color: var(--grey);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.2rem;
+  }
+  h4 {
+    margin: 0 0 0.4rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  figcaption p {
+    color: var(--muted);
+    max-width: 28rem;
+  }
+  @media (max-width: 62rem) {
+    .progression__stages {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+</style>

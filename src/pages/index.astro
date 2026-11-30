@@ -1,0 +1,51 @@
+---
+/**
+ * Accueil : le site vitrine de CyberLife, sur une seule page.
+ * Ordre : accueil, problème et enquête, le jeu, l'existant, l'avancement,
+ * l'équipe, le recrutement, les questions fréquentes, le contact.
+ */
+import Base from '@/layouts/Base.astro';
+import Header from '@/components/Header.astro';
+import Hero from '@/components/Hero.astro';
+import Probleme from '@/components/Probleme.astro';
+import Jeu from '@/components/Jeu.astro';
+import Alternatives from '@/components/Alternatives.astro';
+import Avancement from '@/components/Avancement.astro';
+import Equipe from '@/components/Equipe.astro';
+import Rejoindre from '@/components/Rejoindre.astro';
+import Faq from '@/components/Faq.astro';
+import Contact from '@/components/Contact.astro';
+import Footer from '@/components/Footer.astro';
+import { labels } from '@/data/accueil';
+---
+
+<Base>
+  <span id="top" class="page-top"></span>
+  <a class="skip-link" href="#contenu">
+    {labels.skip}
+  </a>
+  <Header />
+  <main id="contenu" tabindex="-1">
+    <Hero />
+    <Probleme />
+    <Jeu />
+    <Alternatives />
+    <Avancement />
+    <Equipe />
+    <Rejoindre />
+    <Faq />
+    <Contact />
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .page-top {
+    position: absolute;
+    top: 0;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

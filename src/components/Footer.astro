@@ -1,0 +1,89 @@
+---
+/**
+ * Pied de page : logotype, statut du projet, liens utiles.
+ */
+import Logo from '@/components/Logo.astro';
+import { footer, labels } from '@/data/accueil';
+import { mailto } from '@/data/site';
+import { withBase } from '@/lib/url';
+import { fr } from '@/lib/typo';
+
+interface Props {
+  onHome?: boolean;
+}
+const { onHome = true } = Astro.props;
+const write = mailto();
+---
+
+<footer class="foot">
+  <div class="wrap grid foot__grid">
+    <div class="foot__brand">
+      <Logo height="1.25rem" />
+      <p class="t-small">{fr(footer.status)}</p>
+    </div>
+    <ul class="foot__links t-small">
+      {write && (
+        <li>
+          <a class="link" href={write}>
+            {labels.write}
+          </a>
+        </li>
+      )}
+      <li>
+        <a class="link" href={withBase('/credits/')}>
+          {footer.credits}
+        </a>
+      </li>
+      {onHome && (
+        <li>
+          <a class="link" href="#top">
+            {footer.top}
+          </a>
+        </li>
+      )}
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    border-top: 1px solid var(--line);
+  }
+
+  .foot__grid {
+    row-gap: 1.75rem;
+    padding-block: 3.5rem 3rem;
+    align-items: start;
+  }
+
+  .foot__brand {
+    grid-column: 1 / span 6;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .foot__links {
+    grid-column: 8 / span 5;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem 1.75rem;
+    color: var(--ink-2);
+  }
+
+  .foot__links a {
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+
+  @media (max-width: 48rem) {
+    .foot__brand,
+    .foot__links {
+      grid-column: 1 / -1;
+    }
+
+    .foot__links {
+      justify-content: flex-start;
+    }
+  }
+</style>

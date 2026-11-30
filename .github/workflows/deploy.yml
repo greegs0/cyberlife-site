@@ -1,0 +1,75 @@
+# Déploiement du site CyberLife sur GitHub Pages.
+#
+# Prérequis (une seule fois, AVANT le premier envoi) : dans le dépôt GitHub,
+#   Settings → Pages → Build and deployment → Source : « GitHub Actions ».
+# Sans ce réglage, l'étape « Lire la configuration GitHub Pages » échoue ; une
+# fois le réglage fait, relancer depuis l'onglet Actions (« Run workflow »).
+#
+# L'adresse du site et son chemin de base sont lus depuis le dépôt au moment du
+# build (actions/configure-pages) : rien n'est codé en dur. Le même workflow
+# fonctionne pour https://<compte>.github.io/<depot>/ comme pour un domaine
+# personnalisé.
+
+name: Déployer sur GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un seul déploiement à la fois ; on laisse se terminer celui qui est en cours.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Construire
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+
+      - name: Installer Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Lire la configuration GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier les types
+        run: npm run check
+
+      - name: Construire le site
+        run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      - name: Publier l'artefact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Déployer
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

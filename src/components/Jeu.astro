@@ -1,0 +1,240 @@
+---
+/**
+ * Le jeu : John, la boucle de jeu (une vraie séquence, d'où la numérotation)
+ * et les six piliers. Tout est présenté comme intention de conception.
+ */
+import Photo from '@/components/Photo.astro';
+import SetupProgression from '@/components/SetupProgression.astro';
+import { jeu } from '@/data/accueil';
+import { photos } from '@/data/photos';
+import { fr } from '@/lib/typo';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<section id={jeu.id} class="jeu section" aria-labelledby="jeu-titre">
+  <div class="wrap grid jeu__intro">
+    <div class="jeu__text">
+      <h2 id="jeu-titre" class="t-title">
+        {fr(jeu.title)}
+      </h2>
+      {jeu.text.map((paragraph) => (
+        <p class="t-body">{fr(paragraph)}</p>
+      ))}
+    </div>
+    <div class="jeu__photo">
+      <Photo
+        src={photos.bureau.src}
+        widths={[600, 900, 1200, 1600]}
+        sizes="(max-width: 62rem) 113vw, 78vw"
+        alt=""
+        quality={70}
+      />
+    </div>
+  </div>
+
+  <div class="wrap loop">
+    <h3 class="t-heading">{jeu.loop.title}</h3>
+    <ol class="loop__steps">
+      {jeu.loop.steps.map((step, i) => (
+        <li class="loop__step">
+          <span class="loop__num" aria-hidden="true">
+            {pad(i + 1)}
+          </span>
+          <p class="loop__title">{fr(step.title)}</p>
+          <p class="loop__text t-small">{fr(step.text)}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="loop__again">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M20 7v5a5 5 0 0 1-5 5H5m4-4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+      </svg>
+      {fr(jeu.loop.again)}
+    </p>
+  </div>
+
+  <div class="wrap philosophy">
+    <p class="t-statement">{fr(jeu.philosophy)}</p>
+  </div>
+
+  <SetupProgression />
+
+  <div class="wrap pillars">
+    <h3 class="t-heading">{jeu.pillarsTitle}</h3>
+    <ul class="pillars__list">
+      {jeu.pillars.map((pillar) => (
+        <li class="pillar">
+          <p class="pillar__title">{fr(pillar.title)}</p>
+          <p class="t-small pillar__text">{fr(pillar.text)}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .jeu {
+    background: var(--night-2);
+  }
+
+  .jeu__intro {
+    row-gap: 2.5rem;
+    align-items: center;
+  }
+
+  .jeu__text {
+    grid-column: 1 / span 6;
+    display: grid;
+    gap: 1.25rem;
+    max-width: 38rem;
+  }
+
+  .jeu__text h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  .jeu__photo {
+    grid-column: 8 / span 5;
+    min-width: 0;
+  }
+
+  .jeu__photo :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 64% 50%;
+  }
+
+  /* --- La boucle de jeu --- */
+  .loop {
+    margin-top: clamp(5rem, 11vh, 7.5rem);
+  }
+
+  .loop__steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--col-gap);
+    margin-top: 2rem;
+    counter-reset: step;
+  }
+
+  .loop__step {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-2);
+  }
+
+  /* Un repère carré sur la ligne, à chaque étape */
+  .loop__step::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    background: var(--ink);
+  }
+
+  .loop__step:first-child::before {
+    background: var(--light);
+  }
+
+  .loop__num {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .loop__title {
+    font-variation-settings: 'wdth' var(--wdth-title);
+    font-weight: 600;
+    font-size: 1.1875rem;
+    line-height: 1.3;
+  }
+
+  .loop__again {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .loop__again svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--light);
+  }
+
+  /* --- Une phrase posée en grand --- */
+  .philosophy {
+    margin-top: clamp(5rem, 11vh, 7.5rem);
+  }
+
+  .philosophy p {
+    max-width: 24ch;
+  }
+
+  /* --- Les piliers --- */
+  .pillars {
+    margin-top: clamp(5rem, 11vh, 7.5rem);
+  }
+
+  .pillars__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem var(--col-gap);
+    margin-top: 2rem;
+  }
+
+  .pillar {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .pillar__title {
+    font-weight: 600;
+    font-size: 1.0625rem;
+  }
+
+  .pillar__text {
+    max-width: 30rem;
+  }
+
+  @media (max-width: 62rem) {
+    .jeu__text,
+    .jeu__photo {
+      grid-column: 1 / -1;
+    }
+
+    .jeu__photo :global(img) {
+      aspect-ratio: 4 / 3;
+      object-position: 58% 50%;
+    }
+
+    .loop__steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 2.5rem;
+    }
+
+    .pillars__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .loop__steps,
+    .pillars__list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

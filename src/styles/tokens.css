@@ -1,0 +1,38 @@
+/* ==========================================================================
+   CyberLife — jetons de design
+   Direction : « Trajet ». La nuit en ville, sobre et cinématographique.
+   Une seule couleur chaude, rare : la lumière d'une fenêtre allumée.
+   Une seule famille de caractères : Archivo (largeur et graisse variables).
+   ========================================================================== */
+
+:root {
+  /* --- Couleurs ------------------------------------------------------------ */
+  --night: #0a0b0d; /* fond de page */
+  --night-2: #0f1013; /* surfaces, bandes alternées */
+  --night-3: #16181c; /* emplacements, survols */
+  --ink: #ecebe7; /* texte principal — 16,5:1 sur --night */
+  --ink-2: rgb(236 235 231 / 0.82); /* texte courant secondaire — 12:1 */
+  --muted: rgb(236 235 231 / 0.64); /* texte tertiaire — 7,6:1 */
+  --grey: #8f8e8a; /* le gris de CYBER — 6:1 */
+  --line: rgb(236 235 231 / 0.14); /* filets */
+  --line-2: rgb(236 235 231 / 0.3); /* filets appuyés, contours de boutons */
+  --light: #f2c27a; /* la lumière : rare, jamais pour du texte courant */
+
+  /* --- Typographie ---------------------------------------------------------- */
+  --font: var(--font-archivo), 'Archivo', system-ui, sans-serif;
+  /* Largeurs d'Archivo : 100 pour le texte, 108 à 112 pour les titres */
+  --wdth-text: 100;
+  --wdth-title: 108;
+  --wdth-display: 112;
+
+  /* --- Mise en page --------------------------------------------------------- */
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --wrap: min(100% - 2 * var(--gutter), 84rem);
+  --col-gap: 1.5rem;
+  --section-space: clamp(6rem, 13vh, 9.5rem);
+  --header-h: 5rem;
+
+  /* --- Mouvement ------------------------------------------------------------ */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}

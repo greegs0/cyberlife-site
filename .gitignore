@@ -1,0 +1,31 @@
+# dépendances
+node_modules/
+
+# sorties de build
+dist/
+.astro/
+
+# environnement
+.env
+.env.*
+!.env.example
+
+# journaux
+npm-debug.log*
+
+# système et éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Anciennes versions du site, gardées en local
+.archives/
+
+# Documentation et éléments de travail locaux, exclus du dépôt public de la vitrine
+/README.md
+/docs/
+/brand/
+/src/assets/photos/masters/
+/src/assets/photos/archive-burst/
