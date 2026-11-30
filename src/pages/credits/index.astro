@@ -10,6 +10,7 @@ import Footer from '@/components/Footer.astro';
 import { credits } from '@/data/pages';
 import { labels } from '@/data/accueil';
 import { photoList } from '@/data/photos';
+import gameConcepts from '@/data/game-concepts.json';
 import { fr } from '@/lib/typo';
 import { withBase } from '@/lib/url';
 ---
@@ -84,6 +85,35 @@ import { withBase } from '@/lib/url';
           </li>
         ))}
       </ul>
+    </section>
+
+    <section class="block" aria-labelledby="game-concepts-titre">
+      <div class="block__head">
+        <h2 id="game-concepts-titre" class="t-heading">
+          CyberLife en images
+        </h2>
+        <p class="t-small">Huit mises en scène d’un gameplay imaginé.</p>
+      </div>
+      <div class="lines">
+        <p class="t-small">
+          Fonds 3D créés avec l’outil image_gen d’OpenAI à partir de la référence artistique fournie pour le projet. La
+          chambre de départ sert de référence pour préserver les lieux et la progression du matériel.
+        </p>
+        <p class="t-small">
+          Le HUD, les quêtes, les besoins et les applications de l’ordinateur sont composés en HTML, CSS et SVG. Les
+          textes français sont écrits en code, puis les compositions sont exportées en images de 1920 × 1080 pixels. Les
+          données sont fictives ; aucune commande offensive réelle n’est présentée.
+        </p>
+        <ol class="concept-list t-small">
+          {gameConcepts.map((concept) => (
+            <li>{concept.title}</li>
+          ))}
+        </ol>
+        <p class="t-small">
+          Ces visuels ne proviennent pas d’une version jouable. Ils illustrent des intentions de conception, sans
+          garantir la présence de ces systèmes dans une future version du jeu.
+        </p>
+      </div>
     </section>
 
     <section class="block" aria-labelledby="generation-titre">
@@ -255,6 +285,14 @@ import { withBase } from '@/lib/url';
     max-width: 44rem;
   }
 
+  .concept-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 1.5rem;
+    padding-left: 1.25rem;
+    list-style: decimal;
+  }
+
   .back {
     margin-top: 3rem;
   }
@@ -266,6 +304,10 @@ import { withBase } from '@/lib/url';
 
     .photo {
       grid-template-columns: 7.5rem 1fr;
+    }
+
+    .concept-list {
+      grid-template-columns: 1fr;
     }
   }
 </style>

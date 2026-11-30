@@ -17,11 +17,11 @@ export const credits = {
     usage: 'Utilisée pour',
   },
   generation: {
-    text: 'Les huit scènes ont été générées pour le site le 30 novembre 2026, puis sélectionnées et préparées pour leur affichage web. Les lieux et John sont fictifs. Aucun portrait de membre de l’équipe n’a été généré.',
+    text: 'Les huit scènes de la série « Après le travail » ont été générées pour le site le 30 novembre 2026, puis sélectionnées et préparées pour leur affichage web. Les lieux et John sont fictifs. Aucun portrait de membre de l’équipe n’a été généré.',
     model:
       'Outil utilisé : image_gen d’OpenAI. L’outil ne fournit pas l’identifiant de sa version de modèle ; aucune version particulière n’est revendiquée.',
     interfaces:
-      'Les trois exemples de boutique sont construits en HTML et CSS avec des données fictives. Le logotype et les icônes conservent leurs tracés d’origine.',
+      'Les trois exemples de boutique sont construits en HTML et CSS avec des données fictives. Dans la galerie « CyberLife en images », le HUD et les applications sont composés en HTML, CSS et SVG, puis exportés sur des fonds 3D générés. Tous les noms, données de mission et interfaces sont fictifs. Le logotype du site conserve ses tracés d’origine.',
   },
   font: {
     title: 'Police',

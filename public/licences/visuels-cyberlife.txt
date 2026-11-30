@@ -28,3 +28,21 @@ La police Archivo conserve sa licence distincte OFL-Archivo.txt.
 
 Inventaire, prompts et références : docs/visuels-production.json dans le projet.
 Préparation et remplacement : docs/visuels.md dans le projet.
+
+GALERIE « CYBERLIFE EN IMAGES »
+
+Huit mises en scène de gameplay fictif, produites le 30 novembre 2026 :
+Premiers pas ; Votre premier ordinateur ; Des données exposées ;
+Une boutique compromise ; Défendre le système ; Chaque réussite compte ;
+Penser comme un attaquant ; Construire son avenir.
+
+Les fonds 3D sont générés avec image_gen à partir de la référence artistique
+fournie pour le projet. La chambre de départ sert d’ancrage de cohérence.
+Le HUD et les applications fictives sont composés en HTML, CSS et SVG,
+avec la police Archivo, puis exportés en WebP de 1920 × 1080 pixels.
+Les textes et les données sont contrôlés en code. Les identités sont fictives ;
+aucune commande offensive réelle ni donnée personnelle réelle n’est présentée.
+Ces images ne sont pas issues d’une version jouable de CyberLife.
+
+Prompts et procédure : docs/game-concepts.md et docs/game-concepts-production.json
+dans le projet local. Fonds, maîtres et documents de travail ne sont pas publiés.

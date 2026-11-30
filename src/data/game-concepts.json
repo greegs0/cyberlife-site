@@ -1,0 +1,255 @@
+[
+  {
+    "id": "premiers-pas",
+    "title": "Premiers pas",
+    "description": "Une chambre, un vieux PC et une décision : ce soir, votre nouvelle vie commence.",
+    "alt": "Vue à la première personne d’une chambre 3D modeste : ancien PC beige, bureau en bois, lampe et lit près de la fenêtre. Le HUD présente les premiers objectifs et les besoins de John.",
+    "scene": "01-premiers-pas.jpg",
+    "image": "01-premiers-pas.webp",
+    "level": 1,
+    "money": "95 €",
+    "day": "Jour 01",
+    "time": "21:37",
+    "xp": "0 / 200 XP",
+    "questTitle": "Un nouveau départ",
+    "questDescription": "Prenez vos repères. Tout commence par un premier pas.",
+    "objectives": [
+      { "label": "Découvrir sa chambre", "done": true },
+      { "label": "Allumer son ordinateur", "done": false },
+      { "label": "Consulter les premières formations", "done": false },
+      { "label": "Créer son profil", "done": false }
+    ],
+    "secondary": [
+      { "label": "Préparer un repas", "progress": "0 / 1" },
+      { "label": "Consulter son téléphone", "progress": "0 / 1" }
+    ],
+    "needs": { "energy": 76, "hunger": 48, "mood": 72, "health": 100 },
+    "notification": { "title": "Message reçu", "text": "Lucas : prêt pour un nouveau départ ?", "tone": "info" },
+    "app": "none",
+    "interaction": {
+      "label": "Ordinateur",
+      "outline": ["837,410 1045,410 1060,598 859,617 837,410", "1052,410 1188,410 1205,595 1061,610 1052,410"]
+    }
+  },
+  {
+    "id": "premier-ordinateur",
+    "title": "Votre premier ordinateur",
+    "description": "Ouvrez votre bureau virtuel. Les premières leçons vous donnent les clés pour comprendre, à votre rythme.",
+    "alt": "Le même ancien ordinateur dans la chambre 3D, avec un bureau virtuel fictif composé en français : formations, messagerie, fichiers, terminal et contrats.",
+    "scene": "02-premier-ordinateur.jpg",
+    "image": "02-premier-ordinateur.webp",
+    "level": 1,
+    "money": "95 €",
+    "day": "Jour 01",
+    "time": "22:04",
+    "xp": "60 / 200 XP",
+    "questTitle": "Découvrir les bases",
+    "questDescription": "Explorez votre ordinateur et lancez votre première leçon.",
+    "objectives": [
+      { "label": "Ouvrir la plateforme de formation", "done": true },
+      { "label": "Terminer la première leçon", "done": false },
+      { "label": "Consulter ses messages", "done": false }
+    ],
+    "secondary": [
+      { "label": "Organiser ses fichiers", "progress": "0 / 1" },
+      { "label": "Explorer le catalogue", "progress": "1 / 3" }
+    ],
+    "needs": { "energy": 68, "hunger": 43, "mood": 78, "health": 100 },
+    "notification": { "title": "Formation disponible", "text": "Les premiers pas en cybersécurité", "tone": "info" },
+    "app": "desktop",
+    "interaction": ""
+  },
+  {
+    "id": "donnees-exposees",
+    "title": "Des données exposées",
+    "description": "Un premier audit, des indices à recouper. Comprenez pourquoi certaines données doivent rester privées.",
+    "alt": "Une mission d’enquête dans un laboratoire de jeu fictif : le diagnostic d’une boutique expose des données de clients inventés, avec objectifs d’audit et notification de contrat.",
+    "scene": "03-donnees-exposees.jpg",
+    "image": "03-donnees-exposees.webp",
+    "level": 3,
+    "money": "340 €",
+    "day": "Jour 05",
+    "time": "20:46",
+    "xp": "180 / 400 XP",
+    "questTitle": "Premier audit",
+    "questDescription": "Boutique Les Lucioles : examinez une exposition de données dans le laboratoire.",
+    "objectives": [
+      { "label": "Examiner le signalement", "done": true },
+      { "label": "Identifier les données concernées", "done": false },
+      { "label": "Analyser les éléments disponibles", "done": false },
+      { "label": "Rédiger un rapport", "done": false }
+    ],
+    "secondary": [
+      { "label": "Revoir la confidentialité", "progress": "1 / 1" },
+      { "label": "Classer les indices", "progress": "1 / 3" }
+    ],
+    "needs": { "energy": 74, "hunger": 66, "mood": 81, "health": 100 },
+    "notification": { "title": "Nouveau contrat", "text": "Les Lucioles · Audit de confidentialité", "tone": "info" },
+    "app": "confidentiality",
+    "interaction": ""
+  },
+  {
+    "id": "boutique-compromise",
+    "title": "Une boutique compromise",
+    "description": "Un prix inhabituel cache parfois un vrai problème. Comparez les traces et retrouvez ce qui a changé.",
+    "alt": "Une interface de catalogue fictif dans un jeu 3D compare des prix de référence et des prix modifiés. Les objectifs guident l’enquête sur l’intégrité des données.",
+    "scene": "04-boutique-compromise.jpg",
+    "image": "04-boutique-compromise.webp",
+    "level": 4,
+    "money": "620 €",
+    "day": "Jour 08",
+    "time": "21:12",
+    "xp": "260 / 500 XP",
+    "questTitle": "Le prix de l’erreur",
+    "questDescription": "Le catalogue d’Atelier Pixel contient des prix anormalement bas.",
+    "objectives": [
+      { "label": "Comparer les données", "done": true },
+      { "label": "Repérer les modifications suspectes", "done": true },
+      { "label": "Identifier la source du problème", "done": false },
+      { "label": "Proposer une correction", "done": false }
+    ],
+    "secondary": [
+      { "label": "Vérifier les sauvegardes", "progress": "1 / 2" },
+      { "label": "Prendre des notes", "progress": "2 / 3" }
+    ],
+    "needs": { "energy": 65, "hunger": 59, "mood": 77, "health": 96 },
+    "notification": {
+      "title": "Anomalie détectée",
+      "text": "Trois prix diffèrent de la référence.",
+      "tone": "warning"
+    },
+    "app": "integrity",
+    "interaction": ""
+  },
+  {
+    "id": "defendre-systeme",
+    "title": "Défendre le système",
+    "description": "Le service est interrompu. Suivez les alertes, isolez la cause et remettez la boutique en ligne.",
+    "alt": "Un bureau informatique 3D avec tableaux de surveillance fictifs. Une mission Blue Team affiche l’état des services, une alerte et les étapes de restauration.",
+    "scene": "05-defendre-systeme.jpg",
+    "image": "05-defendre-systeme.webp",
+    "level": 6,
+    "money": "1 120 €",
+    "day": "Jour 13",
+    "time": "19:58",
+    "xp": "410 / 700 XP",
+    "questTitle": "Service interrompu",
+    "questDescription": "Rétablissez la disponibilité du site dans un environnement simulé.",
+    "objectives": [
+      { "label": "Examiner les alertes", "done": true },
+      { "label": "Identifier le service affecté", "done": true },
+      { "label": "Isoler la cause de l’incident", "done": true },
+      { "label": "Restaurer le service", "done": false },
+      { "label": "Vérifier son fonctionnement", "done": false }
+    ],
+    "secondary": [
+      { "label": "Documenter l’intervention", "progress": "2 / 4" },
+      { "label": "Informer le client", "progress": "1 / 2" }
+    ],
+    "needs": { "energy": 61, "hunger": 72, "mood": 84, "health": 98 },
+    "notification": {
+      "title": "Alerte de disponibilité",
+      "text": "Boutique inaccessible · Intervention en cours",
+      "tone": "danger"
+    },
+    "app": "blue-team",
+    "interaction": ""
+  },
+  {
+    "id": "chaque-reussite-compte",
+    "title": "Chaque réussite compte",
+    "description": "La même chambre, de nouvelles possibilités. Vos premières réussites financent un vrai poste de travail.",
+    "alt": "La chambre du départ, reconnaissable à sa fenêtre, son lit et son bureau, désormais équipée de deux écrans, d’un ordinateur récent et d’un fauteuil confortable.",
+    "scene": "06-chaque-reussite-compte.jpg",
+    "image": "06-chaque-reussite-compte.webp",
+    "level": 8,
+    "money": "1 840 €",
+    "day": "Jour 21",
+    "time": "20:23",
+    "xp": "560 / 900 XP",
+    "questTitle": "Investir dans son avenir",
+    "questDescription": "Transformez vos premières missions en nouvelles possibilités.",
+    "objectives": [
+      { "label": "Améliorer son processeur", "done": true },
+      { "label": "Installer un deuxième écran", "done": true },
+      { "label": "Préparer sa prochaine mission", "done": false }
+    ],
+    "secondary": [
+      { "label": "Ranger son espace de travail", "progress": "1 / 1" },
+      { "label": "Choisir sa prochaine formation", "progress": "0 / 1" }
+    ],
+    "needs": { "energy": 86, "hunger": 78, "mood": 94, "health": 100 },
+    "notification": { "title": "Équipement installé", "text": "Deuxième écran · Un nouveau cap", "tone": "success" },
+    "app": "none",
+    "interaction": {
+      "label": "Poste de travail",
+      "outline": ["744,446 946,446 946,586 744,592 744,446", "949,445 1131,445 1131,579 949,586 949,445"]
+    }
+  },
+  {
+    "id": "penser-comme-attaquant",
+    "title": "Penser comme un attaquant",
+    "description": "Changez de point de vue dans un laboratoire autorisé : trouvez la faiblesse pour mieux comprendre comment protéger le système.",
+    "alt": "Un poste de travail 3D évolué et une interface de laboratoire Red Team fictif : périmètre autorisé, diagnostic, chronomètre et progression, sans commande offensive réelle.",
+    "scene": "07-penser-comme-attaquant.jpg",
+    "image": "07-penser-comme-attaquant.webp",
+    "level": 11,
+    "money": "3 280 €",
+    "day": "Jour 34",
+    "time": "22:16",
+    "xp": "820 / 1 200 XP",
+    "questTitle": "Trouver avant l’attaquant",
+    "questDescription": "Testez uniquement le périmètre autorisé du laboratoire pédagogique.",
+    "objectives": [
+      { "label": "Examiner le périmètre autorisé", "done": true },
+      { "label": "Identifier une faiblesse", "done": true },
+      { "label": "Vérifier son impact dans le laboratoire", "done": false },
+      { "label": "Soumettre le rapport", "done": false }
+    ],
+    "secondary": [
+      { "label": "Consulter les indices", "progress": "1 / 3" },
+      { "label": "Préparer les recommandations", "progress": "0 / 1" }
+    ],
+    "needs": { "energy": 72, "hunger": 67, "mood": 88, "health": 100 },
+    "notification": { "title": "Périmètre confirmé", "text": "Laboratoire isolé · Test autorisé", "tone": "success" },
+    "app": "red-team",
+    "interaction": "",
+    "timer": "12:48"
+  },
+  {
+    "id": "construire-avenir",
+    "title": "Construire son avenir",
+    "description": "Votre propre espace, des clients qui vous font confiance et de nouveaux horizons. La suite se construit avec ce que vous avez appris.",
+    "alt": "Vue à la première personne d’un studio professionnel 3D chaleureux avec setup haut de gamme, rangements et vue nocturne sur la ville. Le HUD affiche le niveau 15 et une réussite professionnelle.",
+    "scene": "08-construire-avenir.jpg",
+    "image": "08-construire-avenir.webp",
+    "level": 15,
+    "money": "7 850 €",
+    "day": "Jour 60",
+    "time": "20:42",
+    "xp": "1 140 / 1 600 XP",
+    "questTitle": "Vers l’indépendance",
+    "questDescription": "Faites de vos compétences le début d’une activité à votre image.",
+    "objectives": [
+      { "label": "Finaliser trois contrats", "done": true },
+      { "label": "Atteindre le prochain palier de réputation", "done": true },
+      { "label": "Préparer son activité freelance", "done": true },
+      { "label": "Améliorer son espace de travail", "done": false }
+    ],
+    "secondary": [
+      { "label": "Choisir une spécialisation", "progress": "1 / 2" },
+      { "label": "Planifier la semaine", "progress": "0 / 1" }
+    ],
+    "needs": { "energy": 91, "hunger": 83, "mood": 97, "health": 100 },
+    "notification": {
+      "title": "Un nouveau départ professionnel",
+      "text": "Réputation confirmée · Votre avenir vous appartient",
+      "tone": "success"
+    },
+    "app": "none",
+    "interaction": {
+      "label": "Espace de travail",
+      "outline": ["1110,435 1403,435 1403,570 1110,570 1110,435", "1409,391 1508,391 1508,576 1409,576 1409,391"]
+    }
+  }
+]

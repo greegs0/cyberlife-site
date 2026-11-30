@@ -18,6 +18,9 @@
     "logo": "node scripts/build-logo.mjs",
     "photos": "node scripts/prepare-photos.mjs",
     "photos:legacy": "python3 scripts/photos.py --legacy",
+    "concepts:prepare": "node scripts/prepare-game-scenes.mjs",
+    "concepts:export": "node scripts/export-game-concepts.mjs",
+    "concepts:check": "node scripts/check-game-gallery.mjs",
     "visual:check": "node scripts/check-visuals.mjs",
     "brand": "node scripts/export-brand.mjs"
   },

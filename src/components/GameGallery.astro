@@ -1,0 +1,687 @@
+---
+/** Galerie conceptuelle : images locales responsives et interactions sans framework. */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import concepts from '@/data/game-concepts.json';
+
+interface Concept {
+  id: string;
+  title: string;
+  description: string;
+  alt: string;
+  image: string;
+}
+
+const imageModules = import.meta.glob<{ default: ImageMetadata }>('../assets/game-concepts/*.webp', {
+  eager: true,
+});
+const pad = (value: number) => String(value).padStart(2, '0');
+const disclaimer =
+  "Visuels conceptuels générés pour illustrer notre vision du jeu. Ils ne constituent pas des captures d'une version jouable.";
+const sizes = '(max-width: 40rem) calc(100vw - 2.5rem), (max-width: 90rem) 92vw, 84rem';
+const captures = await Promise.all(
+  (concepts as Concept[]).map(async (concept) => {
+    const source = imageModules[`../assets/game-concepts/${concept.image}`]?.default;
+    if (!source) throw new Error(`Capture conceptuelle manquante : ${concept.image}`);
+    // Comme Photo.astro, le serveur de développement sert directement les originaux.
+    if (import.meta.env.DEV) {
+      return { ...concept, src: source.src, fullSrc: source.src, avif: undefined, webp: undefined };
+    }
+    const widths = [...new Set([640, 960, 1280, 1920].map((width) => Math.min(width, source.width)))];
+    const [avif, webp] = await Promise.all(
+      (['avif', 'webp'] as const).map((format) =>
+        Promise.all(
+          widths.map((width) => getImage({ src: source, width, format, quality: format === 'avif' ? 70 : 86 })),
+        ),
+      ),
+    );
+    const srcset = (images: typeof webp) => images.map((image) => `${image.src} ${image.attributes.width}w`).join(', ');
+    return {
+      ...concept,
+      src: webp[webp.length - 1].src,
+      fullSrc: webp[webp.length - 1].src,
+      avif: srcset(avif),
+      webp: srcset(webp),
+    };
+  }),
+);
+---
+
+<section id="en-images" class="game-gallery section" aria-labelledby="game-gallery-title">
+  <div class="wrap">
+    <div class="game-gallery__intro">
+      <h2 id="game-gallery-title" class="t-title">
+        CyberLife en images
+      </h2>
+      <p class="t-body">
+        Imaginez votre première chambre, votre premier ordinateur et vos premières missions. Découvrez notre vision de
+        l'expérience CyberLife, des premiers apprentissages jusqu'à l'évolution de votre carrière.
+      </p>
+    </div>
+
+    <div
+      class="game-gallery__carousel"
+      data-game-gallery
+      role="region"
+      aria-roledescription="carrousel"
+      aria-label="Captures conceptuelles de CyberLife"
+      aria-describedby="game-gallery-disclaimer game-gallery-keyboard"
+      tabindex="0"
+    >
+      <p id="game-gallery-keyboard" class="visually-hidden">
+        Utilisez les flèches gauche et droite pour changer de capture, Début pour la première et Fin pour la dernière.
+      </p>
+      <div class="game-gallery__slides" data-gallery-swipe>
+        {captures.map((capture, index) => (
+          <figure
+            id={`game-capture-${capture.id}`}
+            class="game-gallery__slide"
+            data-gallery-slide
+            data-full-src={capture.fullSrc}
+            data-title={capture.title}
+            data-description={capture.description}
+            role="group"
+            aria-roledescription="diapositive"
+            aria-label={`${index + 1} sur ${captures.length} : ${capture.title}`}
+            aria-hidden={index !== 0 ? 'true' : 'false'}
+            hidden={index !== 0}
+            inert={index !== 0}
+          >
+            <div class="game-gallery__image">
+              <picture>
+                {capture.avif && (
+                  <source
+                    type="image/avif"
+                    srcset={index === 0 ? capture.avif : undefined}
+                    data-srcset={index !== 0 ? capture.avif : undefined}
+                    sizes={sizes}
+                  />
+                )}
+                {capture.webp && (
+                  <source
+                    type="image/webp"
+                    srcset={index === 0 ? capture.webp : undefined}
+                    data-srcset={index !== 0 ? capture.webp : undefined}
+                    sizes={sizes}
+                  />
+                )}
+                <img
+                  src={index === 0 ? capture.src : undefined}
+                  srcset={index === 0 ? capture.webp : undefined}
+                  data-src={index !== 0 ? capture.src : undefined}
+                  data-srcset={index !== 0 ? capture.webp : undefined}
+                  sizes={sizes}
+                  alt={capture.alt}
+                  width="1920"
+                  height="1080"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+            <figcaption class="game-gallery__caption">
+              <h3 class="t-heading">{capture.title}</h3>
+              <p class="t-small">{capture.description}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <div class="game-gallery__controls">
+        <div class="game-gallery__navigation" role="group" aria-label="Parcourir les captures">
+          <button type="button" class="game-gallery__arrow" data-gallery-prev aria-label="Capture précédente">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="m14 6-6 6 6 6M8 12h13" />
+            </svg>
+          </button>
+          <p class="game-gallery__counter" data-gallery-counter aria-live="polite" aria-atomic="true">
+            <span class="visually-hidden">Capture </span>
+            <span data-gallery-current>01</span>
+            <span aria-hidden="true"> / </span>
+            <span class="visually-hidden"> sur </span>
+            {pad(captures.length)}
+          </p>
+          <button type="button" class="game-gallery__arrow" data-gallery-next aria-label="Capture suivante">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="m10 6 6 6-6 6M3 12h13" />
+            </svg>
+          </button>
+        </div>
+        <div class="game-gallery__pagination" role="group" aria-label="Choisir une capture">
+          {captures.map((capture, index) => (
+            <button
+              type="button"
+              class="game-gallery__page"
+              data-gallery-page={index}
+              aria-label={`Voir la capture ${index + 1} : ${capture.title}`}
+              aria-controls={`game-capture-${capture.id}`}
+              aria-current={index === 0 ? 'true' : undefined}
+            >
+              {pad(index + 1)}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          class="game-gallery__expand"
+          data-gallery-open
+          aria-haspopup="dialog"
+          aria-controls="game-gallery-dialog"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M3 3l6 6m12-6-6 6M3 21l6-6m12 6-6-6" />
+          </svg>
+          Agrandir
+        </button>
+      </div>
+    </div>
+
+    <p id="game-gallery-disclaimer" class="game-gallery__disclaimer t-small">
+      {disclaimer}
+    </p>
+  </div>
+
+  <dialog
+    id="game-gallery-dialog"
+    class="game-gallery-dialog"
+    data-gallery-dialog
+    aria-labelledby="game-gallery-dialog-title"
+    aria-describedby="game-gallery-dialog-help"
+  >
+    <div class="game-gallery-dialog__layout">
+      <div class="game-gallery-dialog__header">
+        <h3 id="game-gallery-dialog-title" class="t-heading" data-dialog-title></h3>
+        <button
+          type="button"
+          class="game-gallery-dialog__close"
+          data-dialog-close
+          autofocus
+          aria-label="Fermer l’agrandissement"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 6 12 12M6 18 18 6" />
+          </svg>
+        </button>
+      </div>
+      <div
+        class="game-gallery-dialog__viewport"
+        data-dialog-viewport
+        tabindex="0"
+        role="region"
+        aria-label="Capture agrandie ; en mode détails, faites défiler pour explorer l’image"
+      >
+        <img data-dialog-image width="1920" height="1080" alt="" decoding="async" />
+      </div>
+      <div class="game-gallery-dialog__footer">
+        <div class="game-gallery__navigation" role="group" aria-label="Parcourir les captures agrandies">
+          <button type="button" class="game-gallery__arrow" data-dialog-prev aria-label="Capture précédente">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="m14 6-6 6 6 6M8 12h13" />
+            </svg>
+          </button>
+          <p class="game-gallery__counter" aria-live="polite" aria-atomic="true">
+            <span class="visually-hidden">Capture </span>
+            <span data-dialog-current>01</span>
+            <span aria-hidden="true"> / </span>
+            <span class="visually-hidden"> sur </span>
+            {pad(captures.length)}
+          </p>
+          <button type="button" class="game-gallery__arrow" data-dialog-next aria-label="Capture suivante">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="m10 6 6 6-6 6M3 12h13" />
+            </svg>
+          </button>
+        </div>
+        <button type="button" class="game-gallery-dialog__zoom" data-dialog-zoom aria-pressed="false">
+          Lire les détails
+        </button>
+        <p id="game-gallery-dialog-help" class="t-small">
+          Agrandissez pour lire l’interface, puis faites défiler l’image. Échap pour fermer.
+        </p>
+        <p class="game-gallery-dialog__disclaimer">{disclaimer}</p>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>('[data-game-gallery]');
+  const dialog = document.querySelector<HTMLDialogElement>('[data-gallery-dialog]');
+
+  if (carousel && dialog) {
+    const slides = [...carousel.querySelectorAll<HTMLElement>('[data-gallery-slide]')];
+    const pages = [...carousel.querySelectorAll<HTMLButtonElement>('[data-gallery-page]')];
+    const current = carousel.querySelector<HTMLElement>('[data-gallery-current]')!;
+    const counter = carousel.querySelector<HTMLElement>('[data-gallery-counter]')!;
+    const swipeArea = carousel.querySelector<HTMLElement>('[data-gallery-swipe]')!;
+    const modalImage = dialog.querySelector<HTMLImageElement>('[data-dialog-image]')!;
+    const modalTitle = dialog.querySelector<HTMLElement>('[data-dialog-title]')!;
+    const modalCurrent = dialog.querySelector<HTMLElement>('[data-dialog-current]')!;
+    const viewport = dialog.querySelector<HTMLElement>('[data-dialog-viewport]')!;
+    const zoom = dialog.querySelector<HTMLButtonElement>('[data-dialog-zoom]')!;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let active = 0;
+    let returnFocus: HTMLElement | null = null;
+    let savedOverflow = '';
+    let pointer: { id: number; x: number; y: number } | null = null;
+
+    const loadSlide = (slide: HTMLElement) => {
+      // Sources first: the browser can choose AVIF before the fallback is attached.
+      slide.querySelectorAll<HTMLElement>('[data-srcset]').forEach((element) => {
+        element.setAttribute('srcset', element.dataset.srcset!);
+        delete element.dataset.srcset;
+      });
+      const image = slide.querySelector<HTMLImageElement>('img')!;
+      if (image.dataset.src) {
+        image.loading = 'eager';
+        image.src = image.dataset.src;
+        delete image.dataset.src;
+      }
+    };
+
+    const resetZoom = () => {
+      viewport.classList.remove('is-zoomed');
+      zoom.setAttribute('aria-pressed', 'false');
+      zoom.textContent = 'Lire les détails';
+      viewport.scrollTo(0, 0);
+    };
+
+    const renderModal = () => {
+      const slide = slides[active];
+      resetZoom();
+      modalImage.src = slide.dataset.fullSrc!;
+      modalImage.alt = slide.querySelector<HTMLImageElement>('img')!.alt;
+      modalTitle.textContent = slide.dataset.title!;
+      modalCurrent.textContent = String(active + 1).padStart(2, '0');
+    };
+
+    const select = (index: number) => {
+      const previous = active;
+      active = (index + slides.length) % slides.length;
+      slides.forEach((slide, slideIndex) => {
+        const selected = slideIndex === active;
+        slide.hidden = !selected;
+        slide.inert = !selected;
+        slide.setAttribute('aria-hidden', String(!selected));
+      });
+      pages.forEach((page, pageIndex) => {
+        if (pageIndex === active) page.setAttribute('aria-current', 'true');
+        else page.removeAttribute('aria-current');
+      });
+      current.textContent = String(active + 1).padStart(2, '0');
+      if (dialog.open) renderModal();
+      else {
+        loadSlide(slides[active]);
+        if (previous !== active && !reducedMotion.matches) {
+          slides[active].getAnimations().forEach((animation) => animation.cancel());
+          slides[active].animate(
+            [
+              { opacity: 0.55, transform: 'translateY(6px)' },
+              { opacity: 1, transform: 'translateY(0)' },
+            ],
+            { duration: 240, easing: 'ease-out' },
+          );
+        }
+      }
+    };
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      // In detail mode, arrow keys can scroll the focused image viewport.
+      if (event.target === viewport && viewport.classList.contains('is-zoomed')) return;
+      const index = { ArrowLeft: active - 1, ArrowRight: active + 1, Home: 0, End: slides.length - 1 }[event.key];
+      if (index === undefined) return;
+      event.preventDefault();
+      select(index);
+    };
+
+    carousel.addEventListener('keydown', onKey);
+    dialog.addEventListener('keydown', onKey);
+    carousel.querySelector('[data-gallery-prev]')!.addEventListener('click', () => select(active - 1));
+    carousel.querySelector('[data-gallery-next]')!.addEventListener('click', () => select(active + 1));
+    pages.forEach((page, index) => page.addEventListener('click', () => select(index)));
+    dialog.querySelector('[data-dialog-prev]')!.addEventListener('click', () => select(active - 1));
+    dialog.querySelector('[data-dialog-next]')!.addEventListener('click', () => select(active + 1));
+
+    swipeArea.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.pointerType === 'mouse') return;
+      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      swipeArea.setPointerCapture(event.pointerId);
+    });
+    swipeArea.addEventListener('pointerup', (event) => {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      const dx = event.clientX - pointer.x;
+      const dy = event.clientY - pointer.y;
+      pointer = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.35) select(active + (dx < 0 ? 1 : -1));
+    });
+    swipeArea.addEventListener('pointercancel', () => {
+      pointer = null;
+    });
+
+    carousel.querySelector('[data-gallery-open]')!.addEventListener('click', () => {
+      returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      savedOverflow = document.body.style.overflow;
+      counter.setAttribute('aria-live', 'off');
+      renderModal();
+      dialog.showModal();
+      document.body.style.overflow = 'hidden';
+    });
+    dialog.querySelector('[data-dialog-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      document.body.style.overflow = savedOverflow;
+      counter.setAttribute('aria-live', 'polite');
+      loadSlide(slides[active]);
+      resetZoom();
+      returnFocus?.focus({ preventScroll: true });
+    });
+    zoom.addEventListener('click', () => {
+      const enlarged = viewport.classList.toggle('is-zoomed');
+      zoom.setAttribute('aria-pressed', String(enlarged));
+      zoom.textContent = enlarged ? 'Vue d’ensemble' : 'Lire les détails';
+      viewport.scrollTo(enlarged ? (modalImage.offsetWidth - viewport.clientWidth) / 2 : 0, 0);
+    });
+  }
+</script>
+
+<style>
+  .game-gallery {
+    border-top: 1px solid var(--line);
+  }
+  .game-gallery__intro {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 47rem;
+    margin-bottom: 2.5rem;
+  }
+  .game-gallery__carousel {
+    min-width: 0;
+  }
+  .game-gallery__slides {
+    touch-action: pan-y pinch-zoom;
+  }
+  .game-gallery__slide[hidden] {
+    display: none;
+  }
+  .game-gallery__image {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--night-3);
+    border: 1px solid var(--line);
+  }
+  .game-gallery__image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .game-gallery__caption {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    min-height: 6.75rem;
+    padding-top: 1.5rem;
+  }
+  .game-gallery__caption p {
+    max-width: 62rem;
+  }
+  .game-gallery__controls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .game-gallery__navigation {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .game-gallery__arrow,
+  .game-gallery-dialog__close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--line-2);
+    background: transparent;
+    transition:
+      background-color 180ms var(--ease),
+      border-color 180ms var(--ease);
+  }
+  .game-gallery__arrow:hover,
+  .game-gallery-dialog__close:hover {
+    background: var(--night-3);
+    border-color: var(--ink);
+  }
+  .game-gallery svg,
+  .game-gallery-dialog svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .game-gallery__counter {
+    min-width: 4.75rem;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  [data-gallery-current] {
+    color: var(--ink);
+  }
+  .game-gallery__pagination {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    justify-self: center;
+    width: min(100%, 24rem);
+    gap: 0.25rem;
+  }
+  .game-gallery__page {
+    position: relative;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .game-gallery__page::after {
+    content: '';
+    position: absolute;
+    bottom: 0.25rem;
+    left: 15%;
+    width: 70%;
+    height: 2px;
+    background: var(--line-2);
+    transition: background-color 180ms var(--ease);
+  }
+  .game-gallery__page:hover {
+    color: var(--ink);
+  }
+  .game-gallery__page[aria-current] {
+    color: var(--ink);
+  }
+  .game-gallery__page[aria-current]::after {
+    background: var(--light);
+  }
+  .game-gallery__expand,
+  .game-gallery-dialog__zoom {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line-2);
+    background: transparent;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .game-gallery__expand:hover,
+  .game-gallery-dialog__zoom:hover {
+    border-color: var(--ink);
+    background: var(--night-3);
+  }
+  .game-gallery__disclaimer {
+    max-width: 61rem;
+    margin-top: 1.5rem;
+  }
+  .game-gallery-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--night);
+    color: var(--ink);
+  }
+  .game-gallery-dialog::backdrop {
+    background: rgb(10 11 13 / 0.96);
+  }
+  .game-gallery-dialog__layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .game-gallery-dialog__header {
+    display: flex;
+    flex: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem var(--gutter);
+  }
+  .game-gallery-dialog__viewport {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-x pan-y pinch-zoom;
+    background: #050608;
+  }
+  .game-gallery-dialog__viewport img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+  .game-gallery-dialog__viewport.is-zoomed {
+    display: block;
+    place-items: start;
+  }
+  .game-gallery-dialog__viewport.is-zoomed img {
+    width: max(100%, 1920px);
+    max-width: none;
+    height: auto;
+    object-fit: initial;
+  }
+  .game-gallery-dialog__footer {
+    display: grid;
+    flex: none;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    padding: 0.75rem var(--gutter) max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .game-gallery-dialog__footer .t-small {
+    justify-self: end;
+    max-width: 35rem;
+    font-size: 0.8125rem;
+  }
+  .game-gallery-dialog__footer .game-gallery__counter {
+    min-width: 7.5rem;
+  }
+  .game-gallery-dialog__disclaimer {
+    grid-column: 1 / -1;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+  @media (max-width: 62rem) {
+    .game-gallery__controls {
+      grid-template-columns: 1fr auto;
+    }
+    .game-gallery__pagination {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      width: 100%;
+      max-width: 32rem;
+    }
+    .game-gallery__caption {
+      min-height: 7rem;
+    }
+    .game-gallery-dialog__footer {
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem 1rem;
+    }
+    .game-gallery-dialog__footer .t-small {
+      grid-column: 1 / -1;
+      justify-self: start;
+      max-width: none;
+    }
+  }
+  @media (max-width: 40rem) {
+    .game-gallery__intro {
+      margin-bottom: 2rem;
+    }
+    .game-gallery__caption {
+      min-height: 9rem;
+      padding-top: 1.25rem;
+    }
+    .game-gallery__controls {
+      gap: 0.5rem;
+    }
+    .game-gallery__navigation {
+      gap: 0.25rem;
+    }
+    .game-gallery__counter {
+      min-width: 4rem;
+    }
+    .game-gallery__expand {
+      padding-inline: 0.5rem;
+    }
+    .game-gallery-dialog__header .t-heading {
+      font-size: 1rem;
+    }
+    .game-gallery-dialog__footer {
+      column-gap: 0.5rem;
+    }
+    .game-gallery-dialog__footer .game-gallery__navigation {
+      gap: 0.125rem;
+    }
+    .game-gallery-dialog__footer .game-gallery__counter {
+      min-width: 4rem;
+      font-size: 0.75rem;
+    }
+    .game-gallery-dialog__zoom {
+      padding-inline: 0.5rem;
+      font-size: 0.75rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .game-gallery__arrow,
+    .game-gallery__page::after,
+    .game-gallery-dialog__close {
+      transition: none;
+    }
+  }
+</style>
