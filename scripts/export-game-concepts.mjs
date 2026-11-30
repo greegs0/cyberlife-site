@@ -99,7 +99,36 @@ try {
         return issues;
       });
       if (issues.length) throw new Error(`Capture ${capture.id} : ${issues.join(', ')}`);
-      const png = await page.screenshot({ type: 'png', animations: 'disabled' });
+      let png = await page.screenshot({ type: 'png', animations: 'disabled' });
+      if (capture.id === 'boutique-compromise') {
+        // L'écran occupe moins de 200 pixels de large : le suréchantillonnage
+        // améliore ses caractères et sa perspective sans modifier le reste du HUD.
+        const detailedContext = await browser.newContext({
+          viewport: { width: 1920, height: 1080 },
+          deviceScaleFactor: 3,
+          reducedMotion: 'reduce',
+        });
+        try {
+          const detailedPage = await detailedContext.newPage();
+          await detailedPage.setContent(html, { waitUntil: 'load' });
+          await detailedPage.evaluate(async () => {
+            await document.fonts.ready;
+            await Promise.all([...document.images].map((image) => image.decode()));
+          });
+          const detailed = await detailedPage.screenshot({ type: 'png', animations: 'disabled' });
+          const screen = await sharp(detailed)
+            .resize(1920, 1080, { kernel: 'lanczos3' })
+            .extract({ left: 1053, top: 372, width: 210, height: 170 })
+            .png()
+            .toBuffer();
+          png = await sharp(png)
+            .composite([{ input: screen, left: 1053, top: 372 }])
+            .png()
+            .toBuffer();
+        } finally {
+          await detailedContext.close();
+        }
+      }
       const stem = image.replace(/\.webp$/i, '');
       const pngPath = path.join(mastersDirectory, `${stem}.png`);
       const imagePath = path.join(assetDirectory, image);

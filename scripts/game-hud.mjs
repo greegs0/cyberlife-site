@@ -214,10 +214,10 @@ const screenCorners = {
     [1003, 665],
   ],
   'boutique-compromise': [
-    [1062, 376],
-    [1257, 376],
-    [1251, 535],
-    [1059, 528],
+    [1069, 378],
+    [1258, 377],
+    [1252, 535],
+    [1059, 526],
   ],
   'defendre-systeme': [
     [1074, 430],
@@ -256,6 +256,11 @@ function computer(capture) {
   if (!capture.app || capture.app === 'none') return '';
   const corners = screenCorners[capture.id];
   if (!corners) throw new Error(`Surface d’écran manquante : ${capture.id}`);
+  if (capture.id === 'boutique-compromise') {
+    // Cette scène montre un écran beaucoup plus petit : une interface dédiée,
+    // lisible à cette échelle, évite les caractères réduits à quelques pixels.
+    return `<section class="computer-window shop-screen" style="transform:${screenTransform(corners)}"><div class="shop-screen__header"><strong>ATELIER PIXEL</strong><span>CATALOGUE</span><span class="shop-screen__dots">● ● ●</span></div><div class="shop-screen__body"><div class="shop-screen__heading"><div><small>CONTRÔLE DES PRIX</small><h2>Comparer les prix</h2></div><span class="shop-screen__alert">3 écarts</span></div><div class="shop-screen__columns"><span>ARTICLE</span><span>RÉF.</span><span>PUBLIÉ</span></div><div class="shop-screen__row"><span>Lampe</span><span>24 €</span><strong>2,40 €</strong></div><div class="shop-screen__row"><span>Clavier</span><span>89 €</span><strong>8,90 €</strong></div><div class="shop-screen__row"><span>Support</span><span>36 €</span><strong>3,60 €</strong></div><div class="shop-screen__footer"><span>●</span> Prix à vérifier</div></div></section>`;
+  }
   return computerWindow(capture)
     .replace(
       '<section class="computer-window">',
@@ -296,6 +301,25 @@ const styles = `
 // L’interface épouse la perspective de l’écran sans masquer son cadre physique.
 const screenStyles = '.computer-window{left:0;top:0;transform-origin:0 0;border:0;border-radius:0;box-shadow:none;}';
 
+const shopScreenStyles = `
+  .shop-screen{background:#e2e4e0;color:#293637;font-family:Archivo,Arial,sans-serif}
+  .shop-screen__header{height:90px;flex:none;display:flex;align-items:center;gap:40px;padding:0 42px;background:#263238;color:#c7d1cf;font-size:25px;letter-spacing:.035em}
+  .shop-screen__header strong{font-size:29px;color:#f0eee5;letter-spacing:.02em}
+  .shop-screen__header>span:nth-child(2){padding-left:38px;border-left:2px solid #637073;color:#aab6b3}
+  .shop-screen__dots{margin-left:auto;color:#8f9b98;letter-spacing:.12em}
+  .shop-screen__body{flex:1;padding:30px 45px;background:#e2e4e0}
+  .shop-screen__heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:27px}
+  .shop-screen__heading small{display:block;color:#77827b;font-size:21px;font-weight:600;letter-spacing:.07em;margin-bottom:8px}
+  .shop-screen__heading h2{font-size:48px;line-height:1.1;letter-spacing:-.025em;color:#2e3c3b}
+  .shop-screen__alert{padding:12px 20px;background:#e3c8aa;color:#875c40;font-size:27px;font-weight:600;border-radius:7px}
+  .shop-screen__columns,.shop-screen__row{display:grid;grid-template-columns:1fr 200px 205px;align-items:center;gap:20px}
+  .shop-screen__columns{height:55px;padding:0 18px;background:#cfd5cf;color:#687670;font-size:21px;font-weight:600;letter-spacing:.04em}
+  .shop-screen__row{height:72px;padding:0 18px;border-bottom:2px solid #c8d0c9;color:#475552;font-size:31px}
+  .shop-screen__row strong{color:#a76245;font-size:32px;font-weight:600}
+  .shop-screen__footer{display:flex;gap:14px;align-items:center;margin-top:27px;color:#788479;font-size:23px}
+  .shop-screen__footer span{color:#b77f51}
+`;
+
 export function createGameCaptureHtml(capture, { sceneDataUri, fontDataUri }) {
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=1920,initial-scale=1"><title>${escape(capture.title)} — CyberLife</title><style>@font-face{font-family:Archivo;src:url('${fontDataUri}') format('woff2');font-weight:400 700;font-stretch:100% 125%;font-display:block}${styles}${screenStyles}.confidentiality .app-heading{margin-bottom:16px}</style></head><body><main class="frame" data-capture="${escape(capture.id)}"><img class="scene" src="${sceneDataUri}" alt=""><div class="vignette"></div>${interaction(capture)}${topbar(capture)}${quests(capture)}${needs(capture)}${computer(capture)}${actions(capture)}${notification(capture)}</main></body></html>`;
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=1920,initial-scale=1"><title>${escape(capture.title)} — CyberLife</title><style>@font-face{font-family:Archivo;src:url('${fontDataUri}') format('woff2');font-weight:400 700;font-stretch:100% 125%;font-display:block}${styles}${screenStyles}${shopScreenStyles}.confidentiality .app-heading{margin-bottom:16px}</style></head><body><main class="frame" data-capture="${escape(capture.id)}"><img class="scene" src="${sceneDataUri}" alt=""><div class="vignette"></div>${interaction(capture)}${topbar(capture)}${quests(capture)}${needs(capture)}${computer(capture)}${actions(capture)}${notification(capture)}</main></body></html>`;
 }
