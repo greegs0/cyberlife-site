@@ -176,7 +176,7 @@ function redTeamApp(capture) {
     <div class="red-layout"><section class="lab-console"><div class="console-header">${icon('terminal')} Console du laboratoire<span>Simulation pédagogique</span></div><div class="console-content"><p class="console-muted">CYBERLIFE · ESPACE D’EXERCICE AUTORISÉ</p><p><span class="console-prompt">atelier ›</span> Charger le périmètre de la mission</p><p class="console-success">✓ Autorisation vérifiée · 3 systèmes accessibles</p><p><span class="console-prompt">atelier ›</span> Examiner la configuration de test</p><p class="console-muted">Analyse des paramètres de démonstration…</p><p class="console-warning">! Une règle d’accès mérite votre attention</p><p class="console-muted">Indice : comparer les droits des deux profils fictifs.</p><p class="console-last"><span class="console-prompt">atelier ›</span> En attente de votre diagnostic<span class="terminal-caret"></span></p></div><div class="console-footer">${icon('lock')} Interface simulée · Aucune commande système exécutée</div></section><div class="lab-sidebar"><section class="app-card"><h3>Périmètre autorisé</h3><div class="scope-line">${icon('globe')} Application de test${icon('check')}</div><div class="scope-line">${icon('server')} Serveur de laboratoire${icon('check')}</div><div class="scope-line">${icon('folder')} Données fictives${icon('check')}</div></section><section class="app-card"><h3>Votre rapport</h3><div class="report-step"><span>01</span><div><strong>Observation</strong><p>Une règle d’accès incohérente.</p></div></div><div class="report-step"><span>02</span><div><strong>Impact à vérifier</strong><p>Utiliser les profils de test.</p></div></div>${appButton('Ouvrir le rapport')}</section></div></div>`;
 }
 
-function computer(capture) {
+function computerWindow(capture) {
   if (!capture.app || capture.app === 'none') return '';
   const content = {
     desktop: desktopApp,
@@ -196,6 +196,72 @@ function computer(capture) {
     ['book', 'Formations'],
   ];
   return `<section class="computer-window"><div class="window-title"><span>${icon('computer')} Ordinateur personnel <span class="window-separator">/</span> ${escape(activeTab)}</span><div class="window-controls"><i></i><i></i>${icon('close')}</div></div><div class="computer-tabs">${tabs.map(([name, title]) => `<div class="computer-tab ${activeTab === title ? 'active' : ''}">${icon(name)}${title}${title === 'Messagerie' && capture.app === 'desktop' ? '<b>1</b>' : ''}</div>`).join('')}</div><div class="application ${escape(capture.app)}">${content()}</div><div class="window-status"><span><i class="status-dot"></i> Session locale · John Doe</span><span>CyberOS · Environnement de jeu</span></div></section><div class="computer-exit"><kbd>Échap</kbd> Quitter l’ordinateur</div>`;
+}
+
+// Coins de la surface visible des écrans dans chaque scène 1920 × 1080.
+// Ordre : haut gauche, haut droite, bas droite, bas gauche.
+const screenCorners = {
+  'premier-ordinateur': [
+    [827, 344],
+    [1268, 344],
+    [1275, 659],
+    [824, 659],
+  ],
+  'donnees-exposees': [
+    [984, 366],
+    [1350, 367],
+    [1370, 635],
+    [1003, 665],
+  ],
+  'boutique-compromise': [
+    [1062, 376],
+    [1257, 376],
+    [1251, 535],
+    [1059, 528],
+  ],
+  'defendre-systeme': [
+    [1074, 430],
+    [1278, 430],
+    [1278, 560],
+    [1074, 560],
+  ],
+  'penser-comme-attaquant': [
+    [550, 431],
+    [867, 432],
+    [867, 609],
+    [550, 636],
+  ],
+};
+
+function screenTransform(corners) {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = corners;
+  const dx1 = x1 - x2;
+  const dx2 = x3 - x2;
+  const dy1 = y1 - y2;
+  const dy2 = y3 - y2;
+  const dx3 = x0 - x1 + x2 - x3;
+  const dy3 = y0 - y1 + y2 - y3;
+  const denominator = dx1 * dy2 - dx2 * dy1;
+  if (Math.abs(denominator) < 0.001) throw new Error('Surface d’écran invalide.');
+  const g = (dx3 * dy2 - dx2 * dy3) / denominator;
+  const h = (dx1 * dy3 - dx3 * dy1) / denominator;
+  const a = (x1 - x0 + g * x1) / 1050;
+  const b = (y1 - y0 + g * y1) / 1050;
+  const c = (x3 - x0 + h * x3) / 640;
+  const d = (y3 - y0 + h * y3) / 640;
+  return `matrix3d(${[a, b, 0, g / 1050, c, d, 0, h / 640, 0, 0, 1, 0, x0, y0, 0, 1].join(',')})`;
+}
+
+function computer(capture) {
+  if (!capture.app || capture.app === 'none') return '';
+  const corners = screenCorners[capture.id];
+  if (!corners) throw new Error(`Surface d’écran manquante : ${capture.id}`);
+  return computerWindow(capture)
+    .replace(
+      '<section class="computer-window">',
+      `<section class="computer-window" style="transform:${screenTransform(corners)}">`,
+    )
+    .replace('<div class="computer-exit"><kbd>Échap</kbd> Quitter l’ordinateur</div>', '');
 }
 
 function interaction(capture) {
@@ -227,6 +293,9 @@ const styles = `
   .app-heading p{font-size:13px;color:#6c7566}.app-card p{color:#687360}.metric>span,.metric>small{font-size:11px}.badge{font-size:11px}.app-button{font-size:12px}table{font-size:12px}th,.price-table th{font-size:10px}.state{font-size:11px}.evidence-item strong,.timeline strong{font-size:12px}.evidence-item p,.timeline p{font-size:11px}.evidence-item{margin-top:16px}.table-note{font-size:10px}.integrity-toolbar{font-size:11px}.integrity .app-status{font-size:11px}.incident-cause p{font-size:12px}.incident-cause strong{font-size:13px}.service-line{font-size:11px}.console-content{font-size:12px;line-height:1.55}.console-content>p{margin-top:9px}.console-content>p:first-child{font-size:10px;margin-bottom:14px}.console-content>.console-last{margin-top:16px}.scope-line{font-size:12px}.report-step strong{font-size:12px}.report-step p{font-size:11px}.lab-sidebar h3{font-size:13px}.scope-banner>span:not(.badge){font-size:11px}.interaction-outline{position:absolute;inset:0;width:1920px;height:1080px;pointer-events:none;filter:drop-shadow(0 1px 1px #000b)}.interaction-outline polyline{fill:none;stroke:#ecebe7;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;opacity:.78}
 `;
 
+// L’interface épouse la perspective de l’écran sans masquer son cadre physique.
+const screenStyles = '.computer-window{left:0;top:0;transform-origin:0 0;border:0;border-radius:0;box-shadow:none;}';
+
 export function createGameCaptureHtml(capture, { sceneDataUri, fontDataUri }) {
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=1920,initial-scale=1"><title>${escape(capture.title)} — CyberLife</title><style>@font-face{font-family:Archivo;src:url('${fontDataUri}') format('woff2');font-weight:400 700;font-stretch:100% 125%;font-display:block}${styles}.confidentiality .app-heading{margin-bottom:16px}</style></head><body><main class="frame" data-capture="${escape(capture.id)}"><img class="scene" src="${sceneDataUri}" alt=""><div class="vignette"></div>${interaction(capture)}${topbar(capture)}${quests(capture)}${needs(capture)}${computer(capture)}${actions(capture)}${notification(capture)}</main></body></html>`;
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=1920,initial-scale=1"><title>${escape(capture.title)} — CyberLife</title><style>@font-face{font-family:Archivo;src:url('${fontDataUri}') format('woff2');font-weight:400 700;font-stretch:100% 125%;font-display:block}${styles}${screenStyles}.confidentiality .app-heading{margin-bottom:16px}</style></head><body><main class="frame" data-capture="${escape(capture.id)}"><img class="scene" src="${sceneDataUri}" alt=""><div class="vignette"></div>${interaction(capture)}${topbar(capture)}${quests(capture)}${needs(capture)}${computer(capture)}${actions(capture)}${notification(capture)}</main></body></html>`;
 }
