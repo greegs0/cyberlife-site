@@ -100,13 +100,6 @@ export const jeu = {
   ],
 };
 
-export const alternatives = {
-  id: 'alternatives',
-  title: 'Ce qui existe déjà',
-  text: 'Des plateformes d’entraînement, des cours en ligne et des jeux de simulation ont ouvert la voie. Notre comparatif, et la place que CyberLife veut y prendre, sera publié ici avec notre dossier de cadrage.',
-  pending: 'En cours de rédaction',
-};
-
 export const avancement = {
   id: 'avancement',
   title: 'Où en est le projet',
