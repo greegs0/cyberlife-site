@@ -16,6 +16,14 @@ export const credits = {
     original: 'Voir l’original',
     usage: 'Utilisée pour',
   },
+  teaser: {
+    title: 'Le teaser',
+    note: 'Un court film d’intention d’une minute vingt.',
+    lines: [
+      'Tourné et monté par l’équipe fondatrice durant la phase d’idéation pour illustrer le constat de départ du projet.',
+      'L’image d’aperçu du lecteur est extraite directement du film. Les interfaces, messages et exemples d’hameçonnage mis en scène sont fictifs.',
+    ],
+  },
   generation: {
     text: 'Les huit scènes de la série « Après le travail » ont été générées pour le site le 30 novembre 2026, puis sélectionnées et préparées pour leur affichage web. Les lieux et John sont fictifs. Aucun portrait de membre de l’équipe n’a été généré.',
     model:

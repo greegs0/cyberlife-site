@@ -34,7 +34,7 @@ export const site = {
     /** Identifiant d'une vidéo YouTube (la partie après « v= »), chargée au clic */
     youtubeId: '',
     /** Chemin d'un fichier vidéo placé dans public/, par exemple "/teaser.mp4" */
-    file: '',
+    file: '/teaser.mp4',
   },
 };
 

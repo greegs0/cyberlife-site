@@ -3,10 +3,11 @@
 import Photo from '@/components/Photo.astro';
 import { hero, labels } from '@/data/accueil';
 import { photos } from '@/data/photos';
-import { mailto } from '@/data/site';
+import { hasTeaser, mailto } from '@/data/site';
 import { fr } from '@/lib/typo';
 
 const write = mailto();
+const discoverHref = hasTeaser ? '#teaser' : '#probleme';
 ---
 
 <section class="hero" aria-labelledby="hero-titre">
@@ -38,7 +39,7 @@ const write = mailto();
             {labels.write}
           </a>
         )}
-        <a class="btn btn--line" href="#probleme">
+        <a class="btn btn--line" href={discoverHref}>
           {hero.discover}
         </a>
       </div>

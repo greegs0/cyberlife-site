@@ -1,0 +1,329 @@
+---
+/**
+ * Le teaser officiel : une salle obscure dans la continuité de l'accueil.
+ *
+ * Rien ne se télécharge ni ne démarre tout seul (`preload="none"`) : l'aperçu
+ * provient d'une vraie image extraite du film, et la vidéo ne charge qu'au clic.
+ * Sans JavaScript, le lecteur `<video>` natif reste directement accessible.
+ */
+import { getImage } from 'astro:assets';
+import posterMaster from '@/assets/photos/teaser-poster.jpg';
+import { teaser } from '@/data/accueil';
+import { hasTeaser, site } from '@/data/site';
+import { fr } from '@/lib/typo';
+import { withBase } from '@/lib/url';
+
+const posterSrc = import.meta.env.DEV
+  ? posterMaster.src
+  : (await getImage({ src: posterMaster, width: 1920, format: 'webp', quality: 82 })).src;
+
+const videoSrc = site.teaser.file ? withBase(site.teaser.file) : '';
+const youtubeId = site.teaser.youtubeId.trim();
+---
+
+{hasTeaser && (
+  <section id={teaser.id} class="teaser section" aria-labelledby="teaser-titre">
+    <div class="wrap grid teaser__head">
+      <div class="teaser__heading">
+        <p class="teaser__eyebrow t-label light-mark">{teaser.label}</p>
+        <h2 id="teaser-titre" class="t-title">
+          {fr(teaser.title)}
+        </h2>
+      </div>
+      <p class="teaser__text t-body">{fr(teaser.text)}</p>
+    </div>
+
+    <figure class="wrap teaser__figure">
+      <div
+        class="teaser__stage"
+        data-teaser
+        data-youtube-id={youtubeId || undefined}
+        data-youtube-title={youtubeId ? teaser.youtubeTitle : undefined}
+      >
+        {videoSrc ? (
+          <>
+            <video
+              class="teaser__video"
+              controls
+              playsinline
+              preload="none"
+              width="1920"
+              height="1080"
+              poster={posterSrc}
+              data-teaser-video
+            >
+              <source src={videoSrc} type="video/mp4" />
+            </video>
+            <button type="button" class="teaser__cover" data-teaser-play aria-label={teaser.playAria}>
+              <span class="teaser__trigger">
+                <span class="teaser__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M7 5.25v13.5L18.5 12 7 5.25Z" fill="currentColor" />
+                  </svg>
+                </span>
+                <span class="teaser__play-label">{teaser.play}</span>
+              </span>
+            </button>
+          </>
+        ) : (
+          <>
+            <img
+              class="teaser__poster"
+              src={posterSrc}
+              width="1920"
+              height="1080"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <a
+              class="teaser__cover"
+              href={`https://www.youtube.com/watch?v=${encodeURIComponent(youtubeId)}`}
+              rel="noopener"
+              data-teaser-youtube
+              aria-label={teaser.playAria}
+            >
+              <span class="teaser__trigger">
+                <span class="teaser__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="M7 5.25v13.5L18.5 12 7 5.25Z" fill="currentColor" />
+                  </svg>
+                </span>
+                <span class="teaser__play-label">{teaser.play}</span>
+              </span>
+            </a>
+          </>
+        )}
+      </div>
+
+      <figcaption class="teaser__caption">
+        <p class="t-small">{fr(teaser.caption)}</p>
+        <p class="teaser__meta t-label">{fr(teaser.duration)}</p>
+      </figcaption>
+    </figure>
+  </section>
+)}
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-teaser]');
+  if (stage) {
+    const video = stage.querySelector<HTMLVideoElement>('[data-teaser-video]');
+    const playButton = stage.querySelector<HTMLButtonElement>('[data-teaser-play]');
+    const youtubeLink = stage.querySelector<HTMLAnchorElement>('[data-teaser-youtube]');
+
+    if (video && playButton) {
+      // Tant que la lecture n'est pas lancée, la couverture remplace la barre native.
+      video.controls = false;
+
+      const activate = () => {
+        if (stage.classList.contains('is-active')) return;
+        stage.classList.add('is-active');
+        playButton.hidden = true;
+        video.controls = true;
+      };
+
+      playButton.addEventListener('click', () => {
+        activate();
+        void video.play().catch(() => {});
+        video.focus();
+      });
+
+      video.addEventListener('play', activate, { once: true });
+    } else if (youtubeLink && stage.dataset.youtubeId) {
+      youtubeLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        const iframe = document.createElement('iframe');
+        iframe.className = 'teaser__frame';
+        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(stage.dataset.youtubeId!)}?autoplay=1&rel=0`;
+        iframe.title = stage.dataset.youtubeTitle || 'Teaser CyberLife';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        iframe.allowFullscreen = true;
+        stage.classList.add('is-active');
+        stage.replaceChildren(iframe);
+      });
+    }
+  }
+</script>
+
+<style>
+  .teaser {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .teaser__head {
+    row-gap: 1.5rem;
+    align-items: end;
+  }
+
+  .teaser__heading {
+    grid-column: 1 / span 6;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .teaser__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .teaser__text {
+    grid-column: 7 / span 6;
+    max-width: 38rem;
+  }
+
+  .teaser__figure {
+    margin-top: clamp(2.5rem, 6vh, 4rem);
+  }
+
+  .teaser__stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--night-2);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .teaser__video,
+  .teaser__poster,
+  .teaser__stage :global(.teaser__frame) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #000;
+  }
+
+  .teaser__video,
+  .teaser__poster {
+    object-fit: cover;
+  }
+
+  .teaser__stage.is-active .teaser__video {
+    object-fit: contain;
+  }
+
+  /* Sans JavaScript, on laisse le lecteur HTML5 natif directement accessible. */
+  :global(html:not(.js)) .teaser__cover {
+    display: none;
+  }
+
+  .teaser__cover {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 1.25rem;
+    border: 0;
+    background:
+      radial-gradient(circle at 50% 50%, rgb(10 11 13 / 0.16) 0%, rgb(10 11 13 / 0.56) 100%),
+      linear-gradient(180deg, rgb(10 11 13 / 0.12) 0%, rgb(10 11 13 / 0.48) 100%);
+    transition: background-color 220ms var(--ease);
+  }
+
+  .teaser__cover[hidden] {
+    display: none;
+  }
+
+  .teaser__cover:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -4px;
+    box-shadow: inset 0 0 0 6px rgb(10 11 13 / 0.85);
+  }
+
+  .teaser__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-height: 3.25rem;
+    padding: 0 1.4rem 0 1.15rem;
+    background: rgb(10 11 13 / 0.82);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--line-2);
+    border-radius: 2px;
+    color: var(--ink);
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 200ms var(--ease),
+      border-color 200ms var(--ease),
+      color 200ms var(--ease);
+  }
+
+  .teaser__cover:hover .teaser__trigger,
+  .teaser__cover:focus-visible .teaser__trigger {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--night);
+  }
+
+  .teaser__cover:active .teaser__trigger {
+    transform: scale(0.97);
+  }
+
+  .teaser__icon {
+    display: grid;
+    place-items: center;
+    color: var(--light);
+    transition: color 200ms var(--ease);
+  }
+
+  .teaser__cover:hover .teaser__icon,
+  .teaser__cover:focus-visible .teaser__icon {
+    color: var(--night);
+  }
+
+  .teaser__icon svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  .teaser__play-label {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .teaser__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-top: 1.15rem;
+  }
+
+  .teaser__meta {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 62rem) {
+    .teaser__heading,
+    .teaser__text {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .teaser__cover {
+      place-items: end;
+      padding: 0.85rem;
+    }
+
+    .teaser__trigger {
+      min-height: 2.75rem;
+      padding: 0 1.05rem 0 0.9rem;
+      gap: 0.65rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .teaser__cover,
+    .teaser__trigger,
+    .teaser__icon {
+      transition: none;
+    }
+  }
+</style>

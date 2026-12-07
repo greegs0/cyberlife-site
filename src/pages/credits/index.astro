@@ -9,6 +9,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import { credits } from '@/data/pages';
 import { labels } from '@/data/accueil';
+import { hasTeaser } from '@/data/site';
 import { photoList } from '@/data/photos';
 import gameConcepts from '@/data/game-concepts.json';
 import { fr } from '@/lib/typo';
@@ -25,6 +26,22 @@ import { withBase } from '@/lib/url';
       <h1 class="t-title">{credits.title}</h1>
       <p class="t-lede">{fr(credits.intro)}</p>
     </header>
+
+    {hasTeaser && (
+      <section class="block" aria-labelledby="teaser-credits-titre">
+        <div class="block__head">
+          <h2 id="teaser-credits-titre" class="t-heading">
+            {credits.teaser.title}
+          </h2>
+          <p class="t-small">{fr(credits.teaser.note)}</p>
+        </div>
+        <div class="lines">
+          {credits.teaser.lines.map((line) => (
+            <p class="t-small">{fr(line)}</p>
+          ))}
+        </div>
+      </section>
+    )}
 
     <section class="block" aria-labelledby="photos-titre">
       <div class="block__head">

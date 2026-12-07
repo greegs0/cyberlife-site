@@ -7,7 +7,10 @@
  *  · ce qui n'existe pas encore est dit « à venir », jamais inventé.
  */
 
+import { hasTeaser } from '@/data/site';
+
 export const nav = [
+  ...(hasTeaser ? [{ href: '#teaser', label: 'Teaser' }] : []),
   { href: '#probleme', label: 'Le problème' },
   { href: '#jeu', label: 'Le jeu' },
   { href: '#avancement', label: 'Avancement' },
@@ -28,6 +31,18 @@ export const hero = {
   title: ['Une vie à reconstruire.', 'Un monde numérique à comprendre.'],
   lede: 'CyberLife est un projet de jeu de simulation. John part de rien : un studio, des factures, un vieil ordinateur. Pour s’en sortir, il apprend la cybersécurité, et le joueur apprend avec lui.',
   discover: 'Découvrir le projet',
+};
+
+export const teaser = {
+  id: 'teaser',
+  label: 'Teaser officiel',
+  title: 'Pourquoi CyberLife. En une minute vingt.',
+  text: 'Vouloir comprendre la cybersécurité, se heurter au jargon, décrocher avant d’avoir commencé : ce court film réalisé par l’équipe pose le point de départ du projet.',
+  play: 'Lire le teaser',
+  playAria: 'Lire le teaser de CyberLife (1 minute 20)',
+  youtubeTitle: 'Teaser officiel de CyberLife',
+  duration: '1 min 20 s',
+  caption: 'Film d’intention tourné par l’équipe fondatrice durant la phase d’idéation.',
 };
 
 export const probleme = {
@@ -106,7 +121,7 @@ export const avancement = {
       items: [
         { label: 'Enquête exploratoire', done: true },
         { label: 'Identité visuelle et site', done: true },
-        { label: 'Teaser', done: false },
+        { label: 'Teaser', done: hasTeaser },
         { label: 'Fiches de poste pour le Mercato', done: false },
       ],
     },
